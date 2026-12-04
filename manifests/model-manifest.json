@@ -1,0 +1,311 @@
+{
+  "artifact_kind": "lightgbm-native-dual-v1",
+  "model_version": "rd-lightgbm-v1",
+  "dataset_version": "marketscreener-2026-10-v1",
+  "dataset_fingerprint_sha256": "cc55d68a9f6b981c78f18f06fdd715ab297f69a70be42fd2be01fd007bf665d8",
+  "feature_schema_version": "causal-rd-ohlcv-v1",
+  "label_schema_version": "rd-local-extrema-v1",
+  "window_length": 64,
+  "normalization_spec": "Per-window causal RD scale, z-scores, returns and log1p volume. No fitted scaler.",
+  "feature_names": [
+    "rd_level",
+    "rd_step_per_volatility",
+    "rd_acceleration",
+    "rd_incoming_slope",
+    "rd_step_vs_preceding_mean",
+    "rd_step_vs_previous_extreme",
+    "rd_distance_above_local_floor",
+    "rd_distance_below_local_ceiling",
+    "rd_last_step_over_scale_16",
+    "rd_impulse_vs_previous_steps",
+    "rd_fast_slow_variation_ratio",
+    "rd_retreat_from_previous_8_hi",
+    "rd_rebound_from_previous_8_lo",
+    "close_step_signed_rd_agreement",
+    "bar_body_return",
+    "bar_range_return",
+    "bar_upper_wick_share",
+    "bar_lower_wick_share",
+    "bar_open_gap",
+    "rd_change_1",
+    "close_log_return_1",
+    "rd_change_2",
+    "close_log_return_2",
+    "rd_change_3",
+    "close_log_return_3",
+    "rd_change_5",
+    "close_log_return_5",
+    "rd_change_8",
+    "close_log_return_8",
+    "rd_change_13",
+    "close_log_return_13",
+    "rd_change_21",
+    "close_log_return_21",
+    "rd_change_32",
+    "close_log_return_32",
+    "rd_change_63",
+    "close_log_return_63",
+    "rd_range_position_3",
+    "rd_zscore_3",
+    "rd_variation_3",
+    "rd_positive_step_share_3",
+    "rd_efficiency_3",
+    "close_volatility_3",
+    "close_donchian_position_3",
+    "volume_log_surprise_3",
+    "volume_log_zscore_3",
+    "rd_range_position_8",
+    "rd_zscore_8",
+    "rd_variation_8",
+    "rd_positive_step_share_8",
+    "rd_efficiency_8",
+    "close_volatility_8",
+    "close_donchian_position_8",
+    "volume_log_surprise_8",
+    "volume_log_zscore_8",
+    "rd_range_position_21",
+    "rd_zscore_21",
+    "rd_variation_21",
+    "rd_positive_step_share_21",
+    "rd_efficiency_21",
+    "close_volatility_21",
+    "close_donchian_position_21",
+    "volume_log_surprise_21",
+    "volume_log_zscore_21",
+    "rd_range_position_63",
+    "rd_zscore_63",
+    "rd_variation_63",
+    "rd_positive_step_share_63",
+    "rd_efficiency_63",
+    "close_volatility_63",
+    "close_donchian_position_63",
+    "volume_log_surprise_63",
+    "volume_log_zscore_63"
+  ],
+  "class_order": [
+    -1,
+    0,
+    1
+  ],
+  "class_mapping": {
+    "event": {
+      "-1": "TURN_DOWN",
+      "0": "NO_TURN",
+      "1": "TURN_UP"
+    },
+    "state": {
+      "-1": "SELL_HOLD",
+      "0": "NEUTRAL",
+      "1": "BUY_HOLD"
+    }
+  },
+  "model_files_sha256": {
+    "event.txt": "ebdde90009d1013a1a3b5f08efe1cb6c3672f2b37ce3d471121bcfd3a5bf7e1c",
+    "state.txt": "c6e2fc83b4a3e7326a9e8ffa7c74a92f3cf8294c0548f1d92f08c1790e594444"
+  },
+  "best_iterations": {
+    "event": 419,
+    "state": 260
+  },
+  "model_parameters": {
+    "objective": "multiclass",
+    "num_class": 3,
+    "metric": "multi_logloss",
+    "device_type": "cpu",
+    "learning_rate": 0.075,
+    "num_leaves": 45,
+    "min_data_in_leaf": 180,
+    "max_bin": 111,
+    "feature_fraction": 0.9,
+    "bagging_fraction": 0.9,
+    "bagging_freq": 1,
+    "lambda_l2": 2.5,
+    "verbosity": -1,
+    "num_threads": 6,
+    "seed": 202610,
+    "force_col_wise": true,
+    "deterministic": true
+  },
+  "calibration": {
+    "event": {
+      "inverse_temperature": 1.1268791945263539,
+      "intercepts": [
+        -1.9553049343443574,
+        0.0,
+        -1.8426190822851114
+      ]
+    },
+    "state": {
+      "inverse_temperature": 1.1208278024567453,
+      "intercepts": [
+        -0.11439944051827886,
+        0.0,
+        -0.11269406833340946
+      ]
+    }
+  },
+  "event_thresholds": {
+    "down": 0.22,
+    "up": 0.26
+  },
+  "baseline_threshold": 1.5,
+  "majority_class": 0,
+  "selection_summary": {
+    "selection_multiclass_log_loss": {
+      "event": 0.3352332228385098,
+      "state": 0.6368443421348937
+    },
+    "decision_event_macro_f1": 0.6078391885441767,
+    "decision_rule_macro_f1": 0.4234542979702973
+  },
+  "feature_importance_gain": {
+    "event": [
+      [
+        "rd_distance_below_local_ceiling",
+        1251050.9921894073
+      ],
+      [
+        "rd_distance_above_local_floor",
+        1062553.6720683575
+      ],
+      [
+        "rd_range_position_3",
+        212689.93474960327
+      ],
+      [
+        "bar_body_return",
+        177818.3227598667
+      ],
+      [
+        "close_step_signed_rd_agreement",
+        106891.5179271698
+      ],
+      [
+        "close_log_return_5",
+        95004.79344296455
+      ],
+      [
+        "rd_range_position_8",
+        56713.74882006645
+      ],
+      [
+        "rd_change_5",
+        54529.49674963951
+      ],
+      [
+        "rd_step_vs_previous_extreme",
+        54128.57219457626
+      ],
+      [
+        "close_log_return_8",
+        51646.81101703644
+      ],
+      [
+        "rd_fast_slow_variation_ratio",
+        46778.0827767849
+      ],
+      [
+        "rd_variation_3",
+        45317.49219965935
+      ],
+      [
+        "rd_step_vs_preceding_mean",
+        43767.70948791504
+      ],
+      [
+        "close_log_return_1",
+        40485.557015419006
+      ],
+      [
+        "rd_incoming_slope",
+        39359.147835969925
+      ]
+    ],
+    "state": [
+      [
+        "rd_change_21",
+        437007.31817007065
+      ],
+      [
+        "rd_positive_step_share_21",
+        116177.60595321655
+      ],
+      [
+        "rd_change_13",
+        110434.1859254837
+      ],
+      [
+        "rd_positive_step_share_8",
+        107665.24346065521
+      ],
+      [
+        "rd_efficiency_8",
+        106033.81172966957
+      ],
+      [
+        "rd_distance_below_local_ceiling",
+        97472.47136354446
+      ],
+      [
+        "close_donchian_position_3",
+        70675.27086877823
+      ],
+      [
+        "rd_change_32",
+        60547.03280496597
+      ],
+      [
+        "rd_distance_above_local_floor",
+        59262.76984643936
+      ],
+      [
+        "rd_change_5",
+        53230.36138296127
+      ],
+      [
+        "rd_rebound_from_previous_8_lo",
+        44824.90769004822
+      ],
+      [
+        "bar_body_return",
+        43668.09338903427
+      ],
+      [
+        "rd_incoming_slope",
+        42248.42767047882
+      ],
+      [
+        "rd_retreat_from_previous_8_hi",
+        41116.60149693489
+      ],
+      [
+        "rd_efficiency_21",
+        39747.87172174454
+      ]
+    ]
+  },
+  "compatibility": "Local DS 64x6 and dry-run runtime shim v1; organizer loader has not been supplied.",
+  "runtime": {
+    "python": "3.12.16",
+    "lightgbm": "4.6.0",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "scipy": "1.18.1"
+  },
+  "config_sha256": "5310ccb17034256567faf5e8aec5a19eec7c3964d42e1ba9d7ecc2dfd33bf5ab",
+  "holdout_summary": {
+    "majority": {
+      "macro_f1": 0.31840315089077986,
+      "balanced_accuracy": 0.3333333333333333
+    },
+    "causal_rd_rule": {
+      "macro_f1": 0.4266691787954719,
+      "balanced_accuracy": 0.5106724893015668
+    },
+    "lightgbm": {
+      "macro_f1": 0.6135133828700757,
+      "balanced_accuracy": 0.6716980832316389
+    },
+    "rows": 1312107
+  }
+}

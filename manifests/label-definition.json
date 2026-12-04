@@ -1,0 +1,113 @@
+{
+  "label_schema_version": "rd-local-extrema-v1",
+  "dataset_fingerprint_sha256": "cc55d68a9f6b981c78f18f06fdd715ab297f69a70be42fd2be01fd007bf665d8",
+  "event_mapping": {
+    "-1": "TURN_DOWN",
+    "0": "NO_TURN",
+    "1": "TURN_UP"
+  },
+  "state_mapping": {
+    "-1": "SELL_HOLD",
+    "0": "NEUTRAL",
+    "1": "BUY_HOLD"
+  },
+  "parameters": {
+    "left": 3,
+    "right": 3,
+    "separation": 4,
+    "scale_steps": 16,
+    "coefficient": 0.65,
+    "state_ttl": 24
+  },
+  "event_rule": "Strict RD extremum versus 3 prior and 3 subsequent points. Smaller two-sided excursion must pass the coefficient times trailing mean absolute RD step. A candidate too close to an earlier candidate is NO_TURN.",
+  "state_rule": "Direction of the latest qualifying event through t, expiring to NEUTRAL after state_ttl minutes. Offline compatibility target only.",
+  "exclusions": "Invalid rows and gaps break segments. Incomplete history or future and significant tied extrema are excluded. Both targets must be available.",
+  "event_timestamp": "Minute t at the extremum, or at the eligible NO_TURN sample.",
+  "label_available_timestamp": "t plus right minutes when the future leg is observable.",
+  "detection_delay": "For a matched online event, prediction timestamp minus event timestamp. Offline confirmation latency is separately fixed at right minutes.",
+  "synthetic_examples": [
+    {
+      "past_rd": [
+        3,
+        2,
+        1
+      ],
+      "current_rd": 0,
+      "future_rd": [
+        1,
+        2,
+        3
+      ],
+      "event": "TURN_UP"
+    },
+    {
+      "past_rd": [
+        0,
+        1,
+        2
+      ],
+      "current_rd": 3,
+      "future_rd": [
+        2,
+        1,
+        0
+      ],
+      "event": "TURN_DOWN"
+    },
+    {
+      "past_rd": [
+        0,
+        1,
+        2
+      ],
+      "current_rd": 3,
+      "future_rd": [
+        4,
+        5,
+        6
+      ],
+      "event": "NO_TURN"
+    }
+  ],
+  "eligible_counts_by_partition": {
+    "train": {
+      "-1": 188982,
+      "0": 4089967,
+      "1": 187824
+    },
+    "selection": {
+      "-1": 38990,
+      "0": 864265,
+      "1": 39320
+    },
+    "calibration": {
+      "-1": 27033,
+      "0": 585499,
+      "1": 27016
+    },
+    "decision": {
+      "-1": 27246,
+      "0": 577367,
+      "1": 27410
+    },
+    "test": {
+      "-1": 55996,
+      "0": 1199606,
+      "1": 56505
+    }
+  },
+  "train_label_sensitivity": {
+    "0.5": {
+      "-1": 202162,
+      "0": 4062822,
+      "1": 201785,
+      "unavailable": 2057
+    },
+    "0.8": {
+      "-1": 174358,
+      "0": 4120032,
+      "1": 172385,
+      "unavailable": 2051
+    }
+  }
+}
