@@ -7,6 +7,7 @@ import numpy as np
 WINDOW = 64
 MINUTE = 60_000
 FEATURE_VERSION = "causal-rd-ohlcv-v1"
+ENHANCED_FEATURE_VERSION = "causal-rd-ohlcv-v2"
 LABEL_VERSION = "rd-local-extrema-v1"
 MODEL_VERSION = "rd-lightgbm-v1"
 CONTRACT = "model-window-64x6-v1"

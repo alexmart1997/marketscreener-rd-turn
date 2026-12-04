@@ -1,0 +1,50 @@
+{
+  "dataset_version": "marketscreener-2026-10-v1",
+  "split_starts_utc": {
+    "train": "2026-10-01",
+    "selection": "2026-10-17",
+    "calibration": "2026-10-20",
+    "decision": "2026-10-22",
+    "test": "2026-10-24",
+    "end": "2026-11-01"
+  },
+  "embargo_minutes": 8,
+  "label": {
+    "left": 3,
+    "right": 3,
+    "separation": 4,
+    "scale_steps": 16,
+    "coefficient": 0.65,
+    "state_ttl": 24
+  },
+  "calibration_sample_fraction": 0.3,
+  "selection_sample_fraction": 0.22,
+  "decision_sample_fraction": 0.35,
+  "train_event_sample_fraction": 0.96,
+  "train_neutral_sample_fraction": 0.19,
+  "seed": 202610,
+  "threads": 6,
+  "event_rounds": 480,
+  "state_rounds": 320,
+  "max_online_lag_seconds": 180,
+  "max_future_skew_seconds": 15,
+  "decision": {
+    "confirmation_windows": 2,
+    "cooldown_minutes": 5,
+    "smoothing_alpha": 0.55,
+    "min_state_probability": 0.48,
+    "min_state_margin": 0.08,
+    "source": "marketscreener-rd-turn-shadow-v2",
+    "confirmation_basis": "state"
+  },
+  "model_version": "rd-lightgbm-v2",
+  "feature_schema_version": "causal-rd-ohlcv-v2",
+  "tree_parameters": {
+    "learning_rate": 0.065,
+    "num_leaves": 79,
+    "min_data_in_leaf": 160,
+    "max_bin": 127,
+    "feature_fraction": 0.84,
+    "lambda_l2": 3.0
+  }
+}

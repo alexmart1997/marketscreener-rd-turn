@@ -1,0 +1,123 @@
+{
+  "threshold_fit_rows": 107104,
+  "comparison_rows": 114107,
+  "threshold_fit_day_utc": "2026-10-22",
+  "comparison_days_utc": [
+    "2026-10-23"
+  ],
+  "dataset_fingerprint_sha256": "cc55d68a9f6b981c78f18f06fdd715ab297f69a70be42fd2be01fd007bf665d8",
+  "versions": {
+    "rd-lightgbm-v1": {
+      "macro_f1": 0.6029819231406877,
+      "balanced_accuracy": 0.66477172019223,
+      "accuracy": 0.8829081476158342,
+      "false_turn_rate_given_no_turn": 0.085497731927192,
+      "predicted_neutral_rate": 0.8762564960957697,
+      "confusion_matrix": [
+        [
+          2771,
+          1987,
+          0
+        ],
+        [
+          5195,
+          95560,
+          3739
+        ],
+        [
+          0,
+          2440,
+          2415
+        ]
+      ],
+      "classes": {
+        "TURN_DOWN": {
+          "precision": 0.3478533768516194,
+          "recall": 0.5823875577973938,
+          "f1": 0.4355548569632191,
+          "support": 4758
+        },
+        "NO_TURN": {
+          "precision": 0.9557242441517397,
+          "recall": 0.914502268072808,
+          "f1": 0.9346589658696896,
+          "support": 104494
+        },
+        "TURN_UP": {
+          "precision": 0.3924276893077673,
+          "recall": 0.49742533470648814,
+          "f1": 0.4387319465891543,
+          "support": 4855
+        }
+      },
+      "probability_metrics": {
+        "log_loss": 0.2006789921857631,
+        "brier_multiclass": 0.12198088905811151
+      },
+      "directional_average_precision": {
+        "-1": 0.3912230685049577,
+        "1": 0.40308993173286994
+      },
+      "threshold_fit_day_cutoffs": {
+        "down": 0.2175,
+        "up": 0.265
+      }
+    },
+    "rd-lightgbm-v2": {
+      "macro_f1": 0.6292036305658264,
+      "balanced_accuracy": 0.6981085122023568,
+      "accuracy": 0.8902433680668145,
+      "false_turn_rate_given_no_turn": 0.0819281489846307,
+      "predicted_neutral_rate": 0.8754589990097014,
+      "confusion_matrix": [
+        [
+          2978,
+          1780,
+          0
+        ],
+        [
+          4877,
+          95933,
+          3684
+        ],
+        [
+          0,
+          2183,
+          2672
+        ]
+      ],
+      "classes": {
+        "TURN_DOWN": {
+          "precision": 0.3791215786123488,
+          "recall": 0.6258932324506095,
+          "f1": 0.47221121065567273,
+          "support": 4758
+        },
+        "NO_TURN": {
+          "precision": 0.9603287418915673,
+          "recall": 0.9180718510153693,
+          "f1": 0.93872498654533,
+          "support": 104494
+        },
+        "TURN_UP": {
+          "precision": 0.42039018250471993,
+          "recall": 0.5503604531410916,
+          "f1": 0.47667469449647665,
+          "support": 4855
+        }
+      },
+      "probability_metrics": {
+        "log_loss": 0.1879149332773825,
+        "brier_multiclass": 0.11601346945636583
+      },
+      "directional_average_precision": {
+        "-1": 0.43327608973212023,
+        "1": 0.4508596826997646
+      },
+      "threshold_fit_day_cutoffs": {
+        "down": 0.2225,
+        "up": 0.27
+      }
+    }
+  }
+}

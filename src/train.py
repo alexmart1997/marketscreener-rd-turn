@@ -36,6 +36,7 @@ def train_models(cache, out, config):
         'verbosity': -1, 'num_threads': config['threads'], 'seed': config['seed'],
         'force_col_wise': True, 'deterministic': True,
     }
+    params.update(config.get('tree_parameters', {}))
     models, calibration_params, importance, iterations, model_hashes, selection_loss = {}, {}, {}, {}, {}, {}
     weighted = 1.0 / train['sample_rate']
     for target in ('event', 'state'):
@@ -68,7 +69,7 @@ def train_models(cache, out, config):
     baseline_score, baseline_cutoff = max((macro_f1(decision['event'], causal_rule(decision['x'], names, cutoff)), cutoff)
                                           for cutoff in baseline_grid)
     manifest = {
-        'artifact_kind': 'lightgbm-native-dual-v1', 'model_version': MODEL_VERSION,
+        'artifact_kind': 'lightgbm-native-dual-v1', 'model_version': config.get('model_version', MODEL_VERSION),
         'dataset_version': summary['dataset_version'], 'dataset_fingerprint_sha256': summary['dataset_fingerprint_sha256'],
         'feature_schema_version': features['feature_schema_version'], 'label_schema_version': LABEL_VERSION,
         'window_length': features['window_length'], 'normalization_spec': features['normalization_spec'],

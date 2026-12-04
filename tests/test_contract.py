@@ -21,7 +21,7 @@ NOW = iso_ms('2026-06-02T01:03:30Z')
 
 
 class StubBundle:
-    manifest = {'model_version': 'test', 'feature_schema_version': 'test'}
+    manifest = {'model_version': 'test', 'feature_schema_version': 'causal-rd-ohlcv-v1'}
 
     def __init__(self):
         self.calls = 0

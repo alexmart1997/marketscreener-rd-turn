@@ -3,7 +3,8 @@
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
-from src.common import COLUMNS, FEATURE_VERSION, WINDOW
+from src.common import COLUMNS, ENHANCED_FEATURE_VERSION, FEATURE_VERSION, WINDOW
+from src.features.kinetics import recent_dynamics
 
 EPSILON = 1e-10
 SCALES = (3, 8, 21, 63)
@@ -14,7 +15,9 @@ def windows(values):
     return sliding_window_view(values, WINDOW, axis=0).swapaxes(1, 2)
 
 
-def build(batch):
+def build(batch, version=FEATURE_VERSION):
+    if version not in (FEATURE_VERSION, ENHANCED_FEATURE_VERSION):
+        raise ValueError(f"Unsupported feature schema: {version}")
     batch = np.asarray(batch, dtype=np.float64)
     if batch.ndim != 3 or batch.shape[1:] != (WINDOW, len(COLUMNS)) or not np.isfinite(batch).all():
         raise ValueError("Expected finite (n, 64, 6) input")
@@ -68,16 +71,18 @@ def build(batch):
         feature[f"close_donchian_position_{length}"] = (close[:, -1] - low[:, -length:].min(axis=1)) / np.maximum(high[:, -length:].max(axis=1) - low[:, -length:].min(axis=1), EPSILON)
         feature[f"volume_log_surprise_{length}"] = tail_volume[:, -1] - tail_volume.mean(axis=1)
         feature[f"volume_log_zscore_{length}"] = feature[f"volume_log_surprise_{length}"] / np.maximum(tail_volume.std(axis=1), EPSILON)
+    if version == ENHANCED_FEATURE_VERSION:
+        feature.update(recent_dynamics(rd, close_step, open_, high, low, close, rd_step, rd_scale, log_volume))
     matrix = np.column_stack(list(feature.values())).astype(np.float32)
     if not np.isfinite(matrix).all():
         raise ValueError("Nonfinite derived feature")
     return list(feature), matrix
 
 
-def schema():
-    names, _ = build(np.ones((1, WINDOW, len(COLUMNS))))
+def schema(version=FEATURE_VERSION):
+    names, _ = build(np.ones((1, WINDOW, len(COLUMNS))), version=version)
     return {
-        "feature_schema_version": FEATURE_VERSION,
+        "feature_schema_version": version,
         "feature_columns": list(COLUMNS),
         "window_length": WINDOW,
         "window_order": "oldest_to_newest",

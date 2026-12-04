@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 from numpy.lib.stride_tricks import sliding_window_view
 
-from src.common import COLUMNS, MINUTE, PARTITIONS, WINDOW, counts, load_json, save_json, sha256
+from src.common import COLUMNS, FEATURE_VERSION, MINUTE, PARTITIONS, WINDOW, counts, load_json, save_json, sha256
 from src.features import build, schema, windows
 from src.labels import UNAVAILABLE, definition, make_targets
 
@@ -100,9 +100,9 @@ def content_hashes(values):
     return np.einsum('ij,j->i', sliding_window_view(row_hash, WINDOW), POWERS)
 
 
-def feature_rows(values, indices):
+def feature_rows(values, indices, version=FEATURE_VERSION):
     anchored = windows(values)
-    return np.concatenate([build(anchored[batch - (WINDOW - 1)])[1]
+    return np.concatenate([build(anchored[batch - (WINDOW - 1)], version=version)[1]
                            for batch in np.array_split(indices, (len(indices) + 4095) // 4096)])
 
 
@@ -112,6 +112,8 @@ def collect(root, config, output):
     for path in files:
         grouped[path.stem].append(path)
     partitions = split_spec(config)
+    feature_version = config.get("feature_schema_version", FEATURE_VERSION)
+    feature_schema = schema(feature_version)
     dataset_dates = sorted({p.parent.name for p in files})
     rng = np.random.default_rng(config['seed'])
     tables = {name: defaultdict(list) for name in PARTITIONS}
@@ -162,7 +164,7 @@ def collect(root, config, output):
                 if not len(selected):
                     continue
                 table = tables[name]
-                table['x'].append(feature_rows(block, selected))
+                table['x'].append(feature_rows(block, selected, feature_version))
                 table['event'].append(event[selected])
                 table['state'].append(state[selected])
                 table['timestamp'].append(t[selected])
@@ -218,7 +220,7 @@ def collect(root, config, output):
         'config_sha256': sha256(str(config).encode()),
     }
     save_json(output / 'dataset-manifest.json', summary)
-    save_json(output / 'feature-schema.json', schema())
+    save_json(output / 'feature-schema.json', feature_schema)
     save_json(output / 'label-definition.json', definition(config['label'], fingerprint, labels_by_part, sensitivity))
 
 

@@ -1,0 +1,365 @@
+{
+  "artifact_kind": "lightgbm-native-dual-v1",
+  "model_version": "rd-lightgbm-v2",
+  "dataset_version": "marketscreener-2026-10-v1",
+  "dataset_fingerprint_sha256": "cc55d68a9f6b981c78f18f06fdd715ab297f69a70be42fd2be01fd007bf665d8",
+  "feature_schema_version": "causal-rd-ohlcv-v2",
+  "label_schema_version": "rd-local-extrema-v1",
+  "window_length": 64,
+  "normalization_spec": "Per-window causal RD scale, z-scores, returns and log1p volume. No fitted scaler.",
+  "feature_names": [
+    "rd_level",
+    "rd_step_per_volatility",
+    "rd_acceleration",
+    "rd_incoming_slope",
+    "rd_step_vs_preceding_mean",
+    "rd_step_vs_previous_extreme",
+    "rd_distance_above_local_floor",
+    "rd_distance_below_local_ceiling",
+    "rd_last_step_over_scale_16",
+    "rd_impulse_vs_previous_steps",
+    "rd_fast_slow_variation_ratio",
+    "rd_retreat_from_previous_8_hi",
+    "rd_rebound_from_previous_8_lo",
+    "close_step_signed_rd_agreement",
+    "bar_body_return",
+    "bar_range_return",
+    "bar_upper_wick_share",
+    "bar_lower_wick_share",
+    "bar_open_gap",
+    "rd_change_1",
+    "close_log_return_1",
+    "rd_change_2",
+    "close_log_return_2",
+    "rd_change_3",
+    "close_log_return_3",
+    "rd_change_5",
+    "close_log_return_5",
+    "rd_change_8",
+    "close_log_return_8",
+    "rd_change_13",
+    "close_log_return_13",
+    "rd_change_21",
+    "close_log_return_21",
+    "rd_change_32",
+    "close_log_return_32",
+    "rd_change_63",
+    "close_log_return_63",
+    "rd_range_position_3",
+    "rd_zscore_3",
+    "rd_variation_3",
+    "rd_positive_step_share_3",
+    "rd_efficiency_3",
+    "close_volatility_3",
+    "close_donchian_position_3",
+    "volume_log_surprise_3",
+    "volume_log_zscore_3",
+    "rd_range_position_8",
+    "rd_zscore_8",
+    "rd_variation_8",
+    "rd_positive_step_share_8",
+    "rd_efficiency_8",
+    "close_volatility_8",
+    "close_donchian_position_8",
+    "volume_log_surprise_8",
+    "volume_log_zscore_8",
+    "rd_range_position_21",
+    "rd_zscore_21",
+    "rd_variation_21",
+    "rd_positive_step_share_21",
+    "rd_efficiency_21",
+    "close_volatility_21",
+    "close_donchian_position_21",
+    "volume_log_surprise_21",
+    "volume_log_zscore_21",
+    "rd_range_position_63",
+    "rd_zscore_63",
+    "rd_variation_63",
+    "rd_positive_step_share_63",
+    "rd_efficiency_63",
+    "close_volatility_63",
+    "close_donchian_position_63",
+    "volume_log_surprise_63",
+    "volume_log_zscore_63",
+    "known_rd_candidate_side",
+    "known_raw_candidate_three_minutes_ago",
+    "rd_latest_run",
+    "rd_distinct_steps_8",
+    "rd_lagged_step_volatility",
+    "rd_latest_step_rank",
+    "close_latest_step_rank",
+    "close_latest_range_share",
+    "close_body_to_range",
+    "volume_latest_rank",
+    "rd_single_step_lag_0",
+    "close_single_step_lag_0",
+    "rd_single_step_lag_1",
+    "close_single_step_lag_1",
+    "rd_single_step_lag_2",
+    "close_single_step_lag_2",
+    "rd_single_step_lag_3",
+    "close_single_step_lag_3",
+    "rd_single_step_lag_4",
+    "close_single_step_lag_4",
+    "rd_single_step_lag_6",
+    "close_single_step_lag_6",
+    "rd_single_step_lag_8",
+    "close_single_step_lag_8",
+    "close_body_lag_1",
+    "close_range_lag_1",
+    "volume_log_delta_lag_1",
+    "close_body_lag_2",
+    "close_range_lag_2",
+    "volume_log_delta_lag_2",
+    "close_body_lag_3",
+    "close_range_lag_3",
+    "volume_log_delta_lag_3",
+    "rd_prior_slope_5",
+    "rd_trend_innovation_5",
+    "close_prior_slope_5",
+    "close_trend_innovation_5",
+    "rd_prior_slope_13",
+    "rd_trend_innovation_13",
+    "close_prior_slope_13",
+    "close_trend_innovation_13",
+    "rd_prior_slope_29",
+    "rd_trend_innovation_29",
+    "close_prior_slope_29",
+    "close_trend_innovation_29",
+    "rd_close_step_correlation_8",
+    "rd_close_step_residual_8",
+    "rd_step_direction_flip_share_8",
+    "rd_close_step_correlation_21",
+    "rd_close_step_residual_21",
+    "rd_step_direction_flip_share_21",
+    "rd_close_step_correlation_45",
+    "rd_close_step_residual_45",
+    "rd_step_direction_flip_share_45"
+  ],
+  "class_order": [
+    -1,
+    0,
+    1
+  ],
+  "class_mapping": {
+    "event": {
+      "-1": "TURN_DOWN",
+      "0": "NO_TURN",
+      "1": "TURN_UP"
+    },
+    "state": {
+      "-1": "SELL_HOLD",
+      "0": "NEUTRAL",
+      "1": "BUY_HOLD"
+    }
+  },
+  "model_files_sha256": {
+    "event.txt": "b8b75d8cb493a2ba14d6bab006f30f67018b2ff97bac81f37157c4fb680bb38f",
+    "state.txt": "efc232d3f7eacd79cbe866ac8a28d1175c42ce28913067d4eb36c36086fb84b9"
+  },
+  "best_iterations": {
+    "event": 480,
+    "state": 320
+  },
+  "model_parameters": {
+    "objective": "multiclass",
+    "num_class": 3,
+    "metric": "multi_logloss",
+    "device_type": "cpu",
+    "learning_rate": 0.065,
+    "num_leaves": 79,
+    "min_data_in_leaf": 160,
+    "max_bin": 127,
+    "feature_fraction": 0.84,
+    "bagging_fraction": 0.9,
+    "bagging_freq": 1,
+    "lambda_l2": 3.0,
+    "verbosity": -1,
+    "num_threads": 6,
+    "seed": 202610,
+    "force_col_wise": true,
+    "deterministic": true
+  },
+  "calibration": {
+    "event": {
+      "inverse_temperature": 1.1131921653654289,
+      "intercepts": [
+        -1.7025960271868303,
+        0.0,
+        -1.5836480787623877
+      ]
+    },
+    "state": {
+      "inverse_temperature": 1.17772906727563,
+      "intercepts": [
+        -0.15388446350852347,
+        0.0,
+        -0.1466548725182233
+      ]
+    }
+  },
+  "event_thresholds": {
+    "down": 0.26,
+    "up": 0.26
+  },
+  "baseline_threshold": 1.5,
+  "majority_class": 0,
+  "selection_summary": {
+    "selection_multiclass_log_loss": {
+      "event": 0.2777200558354526,
+      "state": 0.564848578591188
+    },
+    "decision_event_macro_f1": 0.631545682053881,
+    "decision_rule_macro_f1": 0.4234542979702973
+  },
+  "feature_importance_gain": {
+    "event": [
+      [
+        "known_rd_candidate_side",
+        4216892.23415184
+      ],
+      [
+        "known_raw_candidate_three_minutes_ago",
+        547134.8375368118
+      ],
+      [
+        "rd_distance_below_local_ceiling",
+        525273.5283610821
+      ],
+      [
+        "rd_distance_above_local_floor",
+        361698.0750696659
+      ],
+      [
+        "close_trend_innovation_5",
+        213825.61591243744
+      ],
+      [
+        "close_step_signed_rd_agreement",
+        192013.6659784317
+      ],
+      [
+        "close_prior_slope_5",
+        164652.48131871223
+      ],
+      [
+        "close_body_to_range",
+        160686.46415615082
+      ],
+      [
+        "rd_zscore_3",
+        149843.839969635
+      ],
+      [
+        "close_latest_step_rank",
+        134537.9952197075
+      ],
+      [
+        "rd_single_step_lag_4",
+        97379.30761384964
+      ],
+      [
+        "rd_variation_3",
+        85458.26571297646
+      ],
+      [
+        "rd_step_vs_preceding_mean",
+        75340.49361133575
+      ],
+      [
+        "close_log_return_8",
+        71342.50648450851
+      ],
+      [
+        "rd_prior_slope_5",
+        64670.187123298645
+      ]
+    ],
+    "state": [
+      [
+        "rd_change_21",
+        725314.3471345901
+      ],
+      [
+        "known_raw_candidate_three_minutes_ago",
+        338219.20595788956
+      ],
+      [
+        "close_trend_innovation_13",
+        301819.9413590431
+      ],
+      [
+        "rd_single_step_lag_6",
+        225989.43693637848
+      ],
+      [
+        "rd_positive_step_share_8",
+        206004.64408445358
+      ],
+      [
+        "rd_efficiency_8",
+        193214.1593694687
+      ],
+      [
+        "rd_prior_slope_29",
+        190841.05459594727
+      ],
+      [
+        "rd_step_direction_flip_share_21",
+        185354.5163064003
+      ],
+      [
+        "close_prior_slope_13",
+        179522.96499061584
+      ],
+      [
+        "rd_positive_step_share_21",
+        178055.87720441818
+      ],
+      [
+        "rd_single_step_lag_4",
+        174892.12645339966
+      ],
+      [
+        "rd_single_step_lag_3",
+        145185.3585076332
+      ],
+      [
+        "close_prior_slope_29",
+        139750.32017755508
+      ],
+      [
+        "rd_latest_step_rank",
+        132230.01066970825
+      ],
+      [
+        "rd_trend_innovation_29",
+        126408.51541137695
+      ]
+    ]
+  },
+  "compatibility": "Local DS 64x6 and dry-run runtime shim v1; organizer loader has not been supplied.",
+  "runtime": {
+    "python": "3.12.16",
+    "lightgbm": "4.6.0",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "scipy": "1.18.1"
+  },
+  "config_sha256": "0dda66a9b150401f30d062ee92f388cb128f504d3e4352a340b9480098840b1f",
+  "holdout_summary": {
+    "majority": {
+      "macro_f1": 0.31840315089077986,
+      "balanced_accuracy": 0.3333333333333333
+    },
+    "causal_rd_rule": {
+      "macro_f1": 0.4266691787954719,
+      "balanced_accuracy": 0.5106724893015668
+    },
+    "lightgbm": {
+      "macro_f1": 0.6391577050043145,
+      "balanced_accuracy": 0.6896526459229392
+    },
+    "rows": 1312107
+  }
+}

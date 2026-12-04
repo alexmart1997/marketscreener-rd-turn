@@ -7,7 +7,7 @@ import numpy as np
 from scipy.optimize import minimize
 from scipy.special import logsumexp, softmax
 
-from src.common import EVENTS, FEATURE_VERSION, STATES, WINDOW, load_json, sha256
+from src.common import EVENTS, STATES, WINDOW, load_json, sha256
 from src.features import schema
 
 
@@ -50,10 +50,11 @@ class Bundle:
         directory = Path(directory)
         self.manifest = load_json(directory / 'model-manifest.json')
         expected_mappings = {'event': {str(k): v for k, v in EVENTS.items()}, 'state': {str(k): v for k, v in STATES.items()}}
+        feature_version = self.manifest['feature_schema_version']
+        expected_features = schema(feature_version)['feature_names']
         if (self.manifest['artifact_kind'] != 'lightgbm-native-dual-v1'
                 or self.manifest['window_length'] != WINDOW
-                or self.manifest['feature_schema_version'] != FEATURE_VERSION
-                or self.manifest['feature_names'] != schema()['feature_names']
+                or self.manifest['feature_names'] != expected_features
                 or self.manifest['class_mapping'] != expected_mappings
                 or self.manifest['class_order'] != [-1, 0, 1]):
             raise ValueError('Bundle schema does not match runtime')

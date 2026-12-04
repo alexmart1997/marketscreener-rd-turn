@@ -1,0 +1,153 @@
+{
+  "dataset_version": "marketscreener-2026-10-v1",
+  "dataset_fingerprint_sha256": "cc55d68a9f6b981c78f18f06fdd715ab297f69a70be42fd2be01fd007bf665d8",
+  "fingerprint_method": "SHA256 of canonical sorted lines of verified file SHA256 and relative path",
+  "source_inventory_verified": true,
+  "date_first": "2026-10-01",
+  "date_last": "2026-10-27",
+  "dates_available": 26,
+  "missing_dates": [
+    "2026-10-16",
+    "2026-10-28",
+    "2026-10-29",
+    "2026-10-30",
+    "2026-10-31"
+  ],
+  "distinct_symbols": 243,
+  "signal_barrier_policy": "Header presence checked; values never parsed into the pipeline.",
+  "audit": {
+    "files": 5698,
+    "raw_bytes": 559114538,
+    "rows": 8184077,
+    "blank_input_cells": 0,
+    "invalid_time_rows": 0,
+    "wrong_symbol_rows": 0,
+    "nonfinite_feature_rows": 0,
+    "invalid_ohlcv_rows": 0,
+    "out_of_order_steps": 0,
+    "rows_rejected_quality": 0,
+    "duplicate_timestamp_rows": 0,
+    "gaps": 1847,
+    "missing_minutes_between_observations": 351917,
+    "segments": 2090,
+    "rows_without_64_contiguous_points": 126583,
+    "windows_without_confirmable_targets": 5950,
+    "train_purged_or_embargoed": 0,
+    "selection_purged_or_embargoed": 4291,
+    "calibration_purged_or_embargoed": 18535,
+    "decision_purged_or_embargoed": 19062,
+    "test_purged_or_embargoed": 16630
+  },
+  "partitions": {
+    "train": {
+      "total_eligible_before_deduplication": 4466773,
+      "model_rows": 1140142,
+      "event_counts": {
+        "-1": 181300,
+        "0": 778589,
+        "1": 180253
+      },
+      "state_counts": {
+        "-1": 545454,
+        "0": 57694,
+        "1": 536994
+      },
+      "cross_partition_duplicate_windows_removed": 0,
+      "start_utc": "2026-10-01T00:00:00+00:00",
+      "end_exclusive_utc": "2026-10-17T00:00:00+00:00",
+      "first_allowed_anchor_ms": 1790816580000,
+      "end_exclusive_anchor_ms": 1792194540000,
+      "earliest_feature_ms": 1790812800000,
+      "latest_label_available_ms": 1792108740000
+    },
+    "selection": {
+      "total_eligible_before_deduplication": 942575,
+      "model_rows": 207569,
+      "event_counts": {
+        "-1": 8570,
+        "0": 190474,
+        "1": 8525
+      },
+      "state_counts": {
+        "-1": 96880,
+        "0": 14536,
+        "1": 96153
+      },
+      "cross_partition_duplicate_windows_removed": 0,
+      "start_utc": "2026-10-17T00:00:00+00:00",
+      "end_exclusive_utc": "2026-10-20T00:00:00+00:00",
+      "first_allowed_anchor_ms": 1792199460000,
+      "end_exclusive_anchor_ms": 1792453740000,
+      "earliest_feature_ms": 1792195680000,
+      "latest_label_available_ms": 1792453860000
+    },
+    "calibration": {
+      "total_eligible_before_deduplication": 639548,
+      "model_rows": 192002,
+      "event_counts": {
+        "-1": 8024,
+        "0": 175885,
+        "1": 8093
+      },
+      "state_counts": {
+        "-1": 90479,
+        "0": 12069,
+        "1": 89454
+      },
+      "cross_partition_duplicate_windows_removed": 0,
+      "start_utc": "2026-10-20T00:00:00+00:00",
+      "end_exclusive_utc": "2026-10-22T00:00:00+00:00",
+      "first_allowed_anchor_ms": 1792458660000,
+      "end_exclusive_anchor_ms": 1792626540000,
+      "earliest_feature_ms": 1792454880000,
+      "latest_label_available_ms": 1792626660000
+    },
+    "decision": {
+      "total_eligible_before_deduplication": 632023,
+      "model_rows": 221211,
+      "event_counts": {
+        "-1": 9453,
+        "0": 202162,
+        "1": 9596
+      },
+      "state_counts": {
+        "-1": 105315,
+        "0": 11934,
+        "1": 103962
+      },
+      "cross_partition_duplicate_windows_removed": 0,
+      "start_utc": "2026-10-22T00:00:00+00:00",
+      "end_exclusive_utc": "2026-10-24T00:00:00+00:00",
+      "first_allowed_anchor_ms": 1792631460000,
+      "end_exclusive_anchor_ms": 1792799340000,
+      "earliest_feature_ms": 1792627680000,
+      "latest_label_available_ms": 1792799460000
+    },
+    "test": {
+      "total_eligible_before_deduplication": 1312107,
+      "model_rows": 1312107,
+      "event_counts": {
+        "-1": 55996,
+        "0": 1199606,
+        "1": 56505
+      },
+      "state_counts": {
+        "-1": 619353,
+        "0": 80756,
+        "1": 611998
+      },
+      "cross_partition_duplicate_windows_removed": 0,
+      "start_utc": "2026-10-24T00:00:00+00:00",
+      "end_exclusive_utc": "2026-11-01T00:00:00+00:00",
+      "first_allowed_anchor_ms": 1792804260000,
+      "end_exclusive_anchor_ms": 1793491020000,
+      "earliest_feature_ms": 1792800480000,
+      "latest_label_available_ms": 1793145540000
+    }
+  },
+  "embargo_minutes": 8,
+  "feature_lookback_minutes": 63,
+  "future_label_horizon_minutes": 3,
+  "cross_partition_leakage_checks_passed": true,
+  "config_sha256": "0dda66a9b150401f30d062ee92f388cb128f504d3e4352a340b9480098840b1f"
+}

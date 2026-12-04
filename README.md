@@ -1,40 +1,38 @@
 # MarketScreener · Развороты RD
 
-Воспроизводимое учебное решение для обнаружения `TURN_UP`, `TURN_DOWN` и `NO_TURN`. LightGBM обучается на CPU, использует одно и то же 64-минутное окно для обучения и инференса и сохраняет нативный комплект из моделей события и состояния. Вероятности калибруются на отдельном временном отрезке.
+Воспроизводимое учебное решение для `TURN_UP`, `TURN_DOWN` и `NO_TURN`. Рекомендуемая версия `rd-lightgbm-v2` использует 127 признаков из тех же 64 минутных строк и работает на CPU. На 23 октября её macro F1 составил **0,6292** против **0,6030** у v1. Пороги для этого сравнения выбирались 22 октября. На повторном тесте 24–27 октября macro F1 вырос с **0,6135 до 0,6392**, доля ложных разворотов среди `NO_TURN` снизилась с **8,22% до 7,24%**.
 
-| Метод на тесте 24–27 октября 2026 | Macro F1 | Balanced accuracy |
-| --- | ---: | ---: |
-| Всегда `NO_TURN` | 0,3184 | 0,3333 |
-| Правило по RD | 0,4267 | 0,5107 |
-| **LightGBM** | **0,6135** | **0,6717** |
+[Сравнение версий и повторный аудит](reports/reaudit-v2.md) · [Карточка v2](reports/model-card-v2.md) · [Проверка API и адаптера](reports/online-inference.md)
 
-Отложенная выборка — 1 312 107 окон. Точность направленных классов 38–39%; [поклассовые результаты и ограничения](reports/evaluation.md).
+## Как воспроизвести v2
 
-## Как воспроизвести
-
-Нужны Python 3.12, комплект `marketscreener-2026-10-v1` с папками `raw/` и `manifests/` и CPU. На macOS, если LightGBM не загружается из-за OpenMP, установите `libomp` через Homebrew. Исторические CSV можно оставить в Downloads.
+Нужны Python 3.12, комплект `marketscreener-2026-10-v1` с папками `raw/` и `manifests/` и CPU. На macOS, если LightGBM сообщает об отсутствии OpenMP, установите `libomp` через Homebrew. Исходную выгрузку можно оставить в Downloads.
 
 ```bash
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m src.data --dataset "$HOME/Downloads/marketscreener-2026-10-v1"
-.venv/bin/python -m src.train
-.venv/bin/python -m src.evaluate
+.venv/bin/python -m src.data --dataset "$HOME/Downloads/marketscreener-2026-10-v1" \
+  --config configs/october-v2.json --out artifacts/cache-v2
+.venv/bin/python -m src.train --config configs/october-v2.json \
+  --cache artifacts/cache-v2 --bundle artifacts/model-v2
+.venv/bin/python -m src.evaluate --config configs/october-v2.json \
+  --cache artifacts/cache-v2 --bundle artifacts/model-v2 --out artifacts/evaluation-v2.json
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-`src.data` проверяет инвентарь и хеши, генерирует метки и матрицы в `artifacts/cache/`. `src.train` создаёт `artifacts/model/` с нативными файлами `event.txt`, `state.txt` и манифестами. `src.evaluate` пишет JSON метрик и итоговые показатели в манифест. Источник, версии, калибровка и SHA-256 моделей фиксируются в артефакте. `src.plot` строит график из агрегированных метрик.
+`src.data` сверяет 5 698 хешей CSV и строит метки и матрицы. `src.train` сохраняет нативные модели `event.txt`, `state.txt` и манифесты. `src.evaluate` проверяет конфигурацию по манифесту и рассчитывает итоговые метрики. `src.replay` проверяет логику адаптера на исторической последовательности. При наличии обоих комплектов `src.compare_development` сравнивает версии на одинаковых окнах валидации.
 
 ## Локальный инференс и API
 
 ```bash
-.venv/bin/python -m src.infer --fixture fixtures/online-ready.json \
-  --now 2026-06-02T01:03:30Z --state-db :memory:
+.venv/bin/python -m src.infer --config configs/october-v2.json --bundle artifacts/model-v2 \
+  --fixture fixtures/online-ready.json --now 2026-06-02T01:03:30Z --state-db :memory:
 ```
 
-Для живого DS-запроса заполните `MS_DS_USER` и `MS_DS_PASSWORD` в локальном файле `.env` по шаблону `.env.example` и запустите `.venv/bin/python -m src.infer --online`. Стандартный файл SQLite используется для защиты от повторной обработки. Payload выводится в локальный JSON через dry-run shim. Git исключает `.env`, исторические данные, обученные модели, кэш и сырые логи.
+Для одного живого запроса укажите `--online --state-db artifacts/shadow-v2.sqlite3` вместо аргументов `--fixture`, `--now` и `--state-db :memory:`. Учётные данные `MS_DS_USER` и `MS_DS_PASSWORD` загружаются из локального `.env`. Адаптер возвращает payload в локальный JSON после проверки состояния и события. SQLite защищает от повторной обработки. Git исключает `.env`, исторические CSV, обученные файлы, кэш и сырые логи.
 
-- [Аудит данных и временное разбиение](reports/data-audit.md)
-- [Карточка модели](reports/model-card.md)
-- [Проверка API и адаптера](reports/online-inference.md)
-- [Схема признаков и манифесты](manifests/)
+- [Манифесты v2](manifests/v2/)
+- [Первый аудит данных](reports/data-audit.md)
+- [Результаты v1](reports/evaluation.md)
+
+Команды с прежней `configs/october.json` и `artifacts/model` воспроизводят v1. Загрузчик поддерживает обе схемы признаков.

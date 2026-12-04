@@ -1,0 +1,133 @@
+{
+  "model_version": "rd-lightgbm-v2",
+  "dataset_fingerprint_sha256": "cc55d68a9f6b981c78f18f06fdd715ab297f69a70be42fd2be01fd007bf665d8",
+  "policies": {
+    "event": {
+      "macro_f1": 0.33613549166313467,
+      "balanced_accuracy": 0.34202651215200625,
+      "accuracy": 0.9142745218187236,
+      "false_turn_rate_given_no_turn": 0.0012654154780819703,
+      "predicted_neutral_rate": 0.9976709216550175,
+      "confusion_matrix": [
+        [
+          784,
+          55212,
+          0
+        ],
+        [
+          736,
+          1198088,
+          782
+        ],
+        [
+          0,
+          55751,
+          754
+        ]
+      ],
+      "classes": {
+        "TURN_DOWN": {
+          "precision": 0.5157894736842106,
+          "recall": 0.014001000071433675,
+          "f1": 0.027261979275332082,
+          "support": 55996
+        },
+        "NO_TURN": {
+          "precision": 0.9152340130369252,
+          "recall": 0.998734584521918,
+          "f1": 0.9551628620413233,
+          "support": 1199606
+        },
+        "TURN_UP": {
+          "precision": 0.4908854166666667,
+          "recall": 0.013343951862667021,
+          "f1": 0.025981633672748573,
+          "support": 56505
+        }
+      },
+      "transitions": 3056,
+      "windows": 1312107,
+      "transition_rate": 0.0023290783449825356,
+      "exact_directional_precision": 0.5032722513089005,
+      "reason_counts": {
+        "no_turn": 1161037,
+        "confirmation_pending": 69987,
+        "dry_run_transition": 3056,
+        "same_direction": 72660,
+        "state_confidence_below_minimum": 5367
+      },
+      "matched_events": {
+        "matching_horizon_minutes": 3,
+        "matches": 1538,
+        "precision": 0.5032722513089005,
+        "recall": 0.013670989591203634,
+        "median_minutes": 0.0,
+        "p90_minutes": 0.0
+      }
+    },
+    "state": {
+      "macro_f1": 0.37051454901552594,
+      "balanced_accuracy": 0.36040290931265356,
+      "accuracy": 0.912504849070998,
+      "false_turn_rate_given_no_turn": 0.006007805896269275,
+      "predicted_neutral_rate": 0.9907690455122944,
+      "confusion_matrix": [
+        [
+          2549,
+          53447,
+          0
+        ],
+        [
+          3534,
+          1192399,
+          3673
+        ],
+        [
+          0,
+          54149,
+          2356
+        ]
+      ],
+      "classes": {
+        "TURN_DOWN": {
+          "precision": 0.41903665954298863,
+          "recall": 0.045521108650617904,
+          "f1": 0.08212116818892057,
+          "support": 55996
+        },
+        "NO_TURN": {
+          "precision": 0.9172335278212609,
+          "recall": 0.9939921941037307,
+          "f1": 0.9540714698065811,
+          "support": 1199606
+        },
+        "TURN_UP": {
+          "precision": 0.3907779067838779,
+          "recall": 0.04169542518361207,
+          "f1": 0.07535100905107621,
+          "support": 56505
+        }
+      },
+      "transitions": 12112,
+      "windows": 1312107,
+      "transition_rate": 0.009230954487705651,
+      "exact_directional_precision": 0.40497027741083225,
+      "reason_counts": {
+        "no_turn": 1161037,
+        "dry_run_transition": 12112,
+        "state_confidence_below_minimum": 53896,
+        "same_direction": 77021,
+        "confirmation_pending": 8015,
+        "cooldown": 26
+      },
+      "matched_events": {
+        "matching_horizon_minutes": 3,
+        "matches": 4905,
+        "precision": 0.40497027741083225,
+        "recall": 0.043599612447889353,
+        "median_minutes": 0.0,
+        "p90_minutes": 0.0
+      }
+    }
+  }
+}
