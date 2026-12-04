@@ -20,7 +20,10 @@ def check_matched_rows(first, second):
         raise ValueError('Both versions must use the same observations and labels')
 
 
-def tune_on_first_day(target, probability, first_day):
+def tune_on_first_day(target, probability, first_day, thresholds=None):
+    grid = THRESHOLDS if thresholds is None else np.asarray(thresholds, dtype=float)
+    if grid.ndim != 1 or not len(grid) or not np.isfinite(grid).all() or np.any(np.diff(grid) <= 0):
+        raise ValueError("Thresholds must be a finite increasing grid")
     p, actual = probability[first_day], target[first_day]
     predicted_down = p[:, 0] >= p[:, 2]
 
@@ -28,7 +31,7 @@ def tune_on_first_day(target, probability, first_day):
         columns = []
         for truth in (-1, 0, 1):
             ordered = np.sort(p[candidate & (actual == truth), column])
-            columns.append(len(ordered) - np.searchsorted(ordered, THRESHOLDS, side='left'))
+            columns.append(len(ordered) - np.searchsorted(ordered, grid, side='left'))
         return np.column_stack(columns)
 
     down = counts_at_cutoffs(predicted_down, 0)
@@ -44,7 +47,7 @@ def tune_on_first_day(target, probability, first_day):
     # Resolve equal scores in favor of the higher down cutoff, then higher up cutoff.
     # Roundoff in summing the three scores does not justify a more active detector.
     best_down, best_up = np.argwhere(score >= score.max() - 1e-15)[-1]
-    return {'down': float(THRESHOLDS[best_down]), 'up': float(THRESHOLDS[best_up])}
+    return {'down': float(grid[best_down]), 'up': float(grid[best_up])}
 
 
 def metrics(target, probability, threshold):

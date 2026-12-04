@@ -1,0 +1,22 @@
+{
+  "dataset_version": "marketscreener-2026-10-v1",
+  "timeframes": [1, 5, 15],
+  "split_starts_utc": {
+    "train": "2026-10-01",
+    "selection": "2026-10-17",
+    "calibration": "2026-10-20",
+    "decision": "2026-10-22",
+    "test": "2026-10-24",
+    "end": "2026-11-01"
+  },
+  "label": {"left": 3, "right": 3, "separation": 4, "scale_steps": 16, "coefficient": 0.65, "state_ttl": 24},
+  "price_horizon_bars": 3,
+  "embargo_minutes": 8,
+  "seed": 202610,
+  "threads_per_timeframe": 3,
+  "per_timeframe": {
+    "1": {"event_sample": 0.91, "neutral_sample": 0.17, "background_sample": 0.3, "rounds": 365, "leaves": 63, "min_data": 160},
+    "5": {"event_sample": 0.96, "neutral_sample": 0.45, "background_sample": 0.8, "rounds": 275, "leaves": 39, "min_data": 145},
+    "15": {"event_sample": 1.0, "neutral_sample": 0.8, "background_sample": 1.0, "rounds": 225, "leaves": 24, "min_data": 95}
+  }
+}
