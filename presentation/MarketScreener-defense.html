@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>MarketScreener — защита проекта</title>
+<style>:root {
+  color-scheme: light;
+  --ink:#102826; --muted:#496862; --line:#c8d8d2; --paper:#eff5f0;
+  --green:#07664f; --green-line:#168368; --lightgreen:#cde9da; --teal:#81d9b4;
+  --dark:#0b2120; --dark-ink:#f3faf5; --dark-muted:#aac7bb; --dark-line:#294d46;
+  --ochre:#98501e; --ochre-light:#f4e3ce; --frame-w:1280px; --frame-h:720px;
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+*,*::before,*::after { box-sizing:border-box }
+[hidden] { display:none!important }
+body {margin:0;background:#071816;color:var(--ink);font-size:19px;line-height:1.38}
+button,a { color:inherit }
+button { font:inherit;cursor:pointer }
+button:disabled {cursor:default;opacity:.36}
+a {text-underline-offset:.20em}
+button:focus-visible,a:focus-visible {outline:3px solid #48a789;outline-offset:4px}
+.frame {position:relative;margin:0 auto}
+.slide {width:var(--frame-w);height:var(--frame-h);position:relative;padding:52px 68px 42px;background:var(--paper);color:var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:24px;overflow:hidden;margin:18px auto;isolation:isolate}
+.slide.dark {background:var(--dark);color:var(--dark-ink);--ink:var(--dark-ink);--muted:var(--dark-muted);--line:var(--dark-line);--green:#8bdfbb;--green-line:#83d9b1;--lightgreen:#1b493e;--ochre:#f7bd88;--ochre-light:#4b3626}
+.slide p,.slide h1,.slide h2,.slide h3,.slide h4 {margin:0}
+.slide header {align-self:start}
+.kicker {display:block;color:var(--green);font-weight:700;font-size:14px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:11px}
+h1,h2,h3 {line-height:1.02;letter-spacing:-.035em}
+h2 {font-size:52px;font-weight:680}
+.slide h3 {font-size:26px;font-weight:690}
+.subtitle {margin-top:12px!important;color:var(--muted);font-size:20px;max-width:1060px}
+.slide-body {min-width:0;min-height:0;align-self:stretch}
+.footer {min-width:0;border-top:1px solid var(--line);padding-top:11px;color:var(--muted);font-size:15px;display:flex;justify-content:space-between;gap:28px;align-items:flex-start}
+.footer p {max-width:1040px}
+.footer .folio {flex:none;color:var(--green);font-weight:700;font-variant-numeric:tabular-nums}
+num,.number,.score,.datum {font-variant-numeric:tabular-nums}
+.cover {display:grid;grid-template-rows:auto 1fr auto;gap:0;background:#0c211f;color:var(--dark-ink);padding:63px 74px 57px}
+.cover header,.cover .cover-main,.cover footer {z-index:1}
+.cover .kicker {font-size:15px;color:#8bd9b6;letter-spacing:.17em;margin-bottom:0}
+.cover-main {align-self:center;padding-bottom:24px}
+.cover h1 {font-size:92px;letter-spacing:-.075em;line-height:1.01}
+.cover .cover-topic {margin-top:22px;font-size:37px;letter-spacing:-.032em;color:#e2f1e8;font-weight:470;line-height:1.10}
+.cover .cover-date {margin-top:33px;color:#a9c7b9;font-size:19px;font-style:italic}
+.cover footer {border-top:1px solid #34524a;display:flex;justify-content:space-between;align-items:center;padding-top:18px;color:#b9d3c7;font-size:15px;gap:16px;letter-spacing:.01em}
+.cover-art {position:absolute;inset:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 86% 50%,#1e5145 0%,#143430 30%,transparent 59%),linear-gradient(122deg,#0a211e 40%,#153d35 100%)}
+.cover-grid {position:absolute;inset:0 0 0 49%;opacity:.63;background-image:linear-gradient(90deg,#6ed0a21c 1px,transparent 1px),linear-gradient(#6ed0a21c 1px,transparent 1px);background-size:47px 47px;mask-image:linear-gradient(90deg,transparent 3%,#000 69%)}
+.cover-art .contour {position:absolute;border:1px solid #7cdbac65;width:410px;height:410px;border-radius:50%;right:-72px;top:142px;box-shadow:0 0 60px #48ab8418}
+.cover-art .contour:nth-child(3) {width:505px;height:505px;top:87px;right:-91px;border-color:#7cdbac48}
+.cover-art .contour:nth-child(4) {width:588px;height:588px;top:44px;right:-113px;border-color:#7cdbac2b}
+.cover-art .contour:nth-child(5) {width:671px;height:671px;top:0;right:-135px;border-color:#7cdbac18}
+.two {display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.split {display:grid;grid-template-columns:1.27fr .73fr;gap:42px}
+.with-divider > :nth-child(2) {border-left:1px solid var(--line);padding-left:36px}
+.panel-title {padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:16px!important}
+.rule-label {font-size:15px;color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:.11em}
+.block-note {font-size:17px;color:var(--muted)}
+.small {font-size:16px}
+.strong {font-weight:700}
+.legend {display:flex;align-items:center;gap:23px;font-size:15px;color:var(--muted)}
+.legend span {display:flex;align-items:center;gap:8px}
+.swatch {display:inline-block;width:16px;height:9px;background:var(--green-line)}
+.swatch.reference {background:#92aaa3}
+.chart {display:grid;gap:17px}
+.chart-axis,.chart-pair {display:grid;grid-template-columns:105px minmax(0,1fr);gap:11px;align-items:center}
+.chart-axis .ticks {display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-right:62px;font-variant-numeric:tabular-nums}
+.chart-pair .tf {font-weight:700;font-size:20px;line-height:1.14}
+.chart-pair .tf small {display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:5px;white-space:nowrap}
+.chart-bars {display:grid;gap:7px;background:repeating-linear-gradient(90deg,transparent 0 19.9%,#c8d8d2aa 19.9% 20%);background-size:calc(100% - 62px) 100%;background-repeat:no-repeat}
+.bar {display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:17px;font-variant-numeric:tabular-nums}
+.bar .track {height:15px;position:relative}
+.bar .fill {display:block;width:calc(var(--value) * 100%);height:100%;background:var(--green-line);border-radius:0 2px 2px 0}
+.bar.reference .fill {background:#92aaa3}
+.bar .val {color:var(--green);font-weight:750}
+.bar.reference .val {color:var(--muted);font-weight:500}
+.results-layout {display:grid;grid-template-rows:auto 1fr auto;gap:22px}
+.results-layout .note-strip {font-size:16px}
+.note-strip {border-left:4px solid var(--green-line);padding:9px 14px;background:var(--lightgreen);color:var(--ink)}
+.task {display:grid;grid-template-rows:auto auto auto 1fr;align-content:start;gap:15px}
+.task .definition {font-size:23px;line-height:1.27;min-height:58px}
+.task .definition strong {color:var(--green)}
+.class-key {display:flex;gap:7px;flex-wrap:wrap}
+.class-key span {font-size:14px;font-weight:680;letter-spacing:.018em;border:1px solid var(--line);padding:5px 8px}
+.relation {display:grid;align-content:start;grid-template-columns:1fr 1fr;gap:22px;margin-top:10px;padding-top:16px;border-top:1px solid var(--line)}
+.relation div p:first-child {color:var(--green);font-size:14px;letter-spacing:.075em;font-weight:700;text-transform:uppercase;margin-bottom:5px}
+.relation div p:last-child {font-size:17px;color:var(--muted)}
+.dataset {display:grid;grid-template-rows:auto auto auto;align-content:start;gap:24px}
+.statline {display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:24px;border-block:1px solid var(--line);padding:17px 0}
+.statline div + div {padding-left:24px;border-left:1px solid var(--line)}
+.statline .number {display:block;font-size:48px;line-height:1;letter-spacing:-.06em;color:var(--green);font-weight:700}
+.statline span:last-child {display:block;font-size:17px;color:var(--muted);margin-top:6px}
+.timeline {display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1.12fr;gap:7px}
+.timeline .phase {border-top:4px solid #8ca8a0;padding:10px 7px 0 0;text-align:left}
+.timeline .phase.test {border-top-color:var(--green-line)}
+.timeline h3 {font-size:20px!important;line-height:1.1;letter-spacing:-.02em}
+.timeline p {font-size:16px;margin-top:7px!important;color:var(--muted)}
+.pipeline {display:grid;grid-template-rows:auto auto auto;gap:22px;align-content:start}
+.process {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.process article {border-top:1px solid var(--line);padding-top:8px;min-height:135px}
+.process .step {display:block;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--green);margin-bottom:10px}
+.process article h3 {font-size:22px}
+.process article p {margin-top:7px;color:var(--muted);font-size:16px}
+table {border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td {text-align:right;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th {font-size:15px;color:var(--muted);font-weight:680}
+th:first-child,td:first-child {text-align:left;padding-left:0}
+.metrics-table td,.metrics-table th {padding-top:11px;padding-bottom:11px}
+.metrics-table .primary {color:var(--green);font-weight:750}
+.process-table {font-size:18px}
+.process-table td:first-child {font-weight:650}
+.ablation {display:grid;grid-template-columns:1fr 1fr;gap:38px;align-items:start}
+.compare {padding-top:13px;border-top:1px solid var(--line)}
+.compare .pair-numbers {display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:32px 0 17px}
+.compare .pair-numbers > div {border-bottom:1px solid var(--line);padding:0 0 10px}
+.compare .pair-numbers b {display:block;font-size:45px;line-height:1;font-weight:710;letter-spacing:-.065em;color:var(--green);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.compare .pair-numbers span {font-size:15px;color:var(--muted)}
+.compare .compare-context {color:var(--muted);font-size:18px;line-height:1.4;max-width:96%}
+.ablation-layout {display:grid;grid-template-rows:1fr auto;gap:16px}
+.demo {display:grid;grid-template-rows:auto 1fr auto;gap:17px}
+.demo-toolbar {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tabs {display:flex;gap:5px}
+.tabs button,.action {border:1px solid var(--line);background:transparent;border-radius:3px;padding:7px 13px;font-size:16px;font-weight:650;min-height:38px}
+.tabs button[aria-selected=true] {background:var(--lightgreen);color:var(--ink);border-color:var(--green-line)}
+.action {border-color:var(--green-line);background:var(--green-line);color:var(--dark);font-weight:700}
+.action[aria-pressed=true] {color:var(--green);background:transparent}
+.demo .snapshot {display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.demo .snapshot .model {display:grid;grid-template-rows:auto auto auto 1fr auto;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.demo .snapshot h3 {font-size:24px}
+.demo .model .pred {color:var(--green);font-size:27px;font-weight:700;letter-spacing:-.02em}
+.demo .scores {display:grid;gap:5px;align-content:start;margin:3px 0 6px}
+.demo .score {display:grid;grid-template-columns:112px minmax(0,1fr) 53px;gap:8px;align-items:center;font-size:14px;color:var(--dark-muted)}
+.demo .score b {color:var(--dark-ink);text-align:right;font-weight:570}
+.demo .score .track {height:6px;background:var(--line)}
+.demo .score .fill {display:block;height:100%;width:calc(var(--value)*100%);background:#6a9485}
+.demo .score.winner .fill {background:var(--teal)}
+.demo .truth {min-height:62px;padding:8px 10px;border:1px solid var(--line);display:grid;align-content:center;font-size:15px;color:var(--muted)}
+.demo .truth b {color:var(--dark-ink)}
+.demo .truth .truth-wrong {color:#f7bd88}
+.demo .truth .truth-right {color:#8bdfbb}
+.demo .truth[data-open=false] .revealed {display:none}
+.demo .truth[data-open=true] .masked {display:none}
+.agreement-layout {display:grid;grid-template-columns:1.20fr .80fr;gap:48px;align-items:stretch}
+.agreement-compare {padding:15px 0;border-top:1px solid var(--line);display:grid;align-content:start;gap:17px}
+.agreement-compare .compare-row {display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;line-height:1.17}
+.agreement-compare h3 {font-size:23px}
+.agreement-compare small {display:block;color:var(--muted);margin-top:4px}
+.agreement-compare b {color:var(--green);font-size:32px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.agreement-compare .track {height:10px;background:#dae6e0;margin-top:-6px}
+.agreement-compare .track i {width:calc(var(--value)*100%);height:100%;background:var(--green-line);display:block}
+.agreement-compare .track.reference i {background:#92aaa3}
+.coverage {padding:12px 0 0 32px;border-left:1px solid var(--line)}
+.coverage b {display:block;font-size:76px;line-height:1;color:var(--green);letter-spacing:-.075em;font-variant-numeric:tabular-nums;margin:17px 0 10px}
+.coverage p {font-size:19px;color:var(--muted);max-width:318px}
+.evidence-pair {display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.evidence-pair article {border-top:1px solid var(--line);padding-top:17px}
+.evidence-pair h3 {margin-bottom:10px!important}
+.evidence-pair p+p {margin-top:14px!important}
+.evidence-pair .live-code {font-size:50px;line-height:1.02;color:var(--ochre);font-weight:720;font-variant-numeric:tabular-nums;letter-spacing:-.05em}
+.evidence-pair .evidence-date {font-size:15px;color:var(--muted)}
+.evidence-pair .rule-label {display:block;margin-bottom:18px}
+.status-body {display:grid;grid-template-rows:1fr auto;gap:24px}
+.handoff {display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.handoff article {border-top:1px solid var(--line);padding-top:14px}
+.handoff article h3 {margin-bottom:18px!important}
+.handoff ul {padding-left:1.15em;margin:0;display:grid;gap:13px}
+.handoff li::marker {color:var(--green)}
+.handoff .links {display:flex;gap:14px;margin-top:22px;font-size:16px}
+.handoff .links a {color:var(--green)}
+.appendix {font-size:17px}
+.appendix .metrics-table th {font-size:15px}
+.appendix .metrics-table th:first-child {min-width:194px}
+.appendix .metrics-table td:nth-child(2) {white-space:nowrap}
+.appendix .references {display:flex;justify-content:space-between;align-items:flex-start;margin-top:18px;gap:24px;color:var(--muted);font-size:15px}
+.appendix .references p {max-width:67%}
+#stage {position:relative}
+#controls {display:none}
+.enhanced {height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+.enhanced #stage {display:grid;place-items:center;padding:12px 18px;min-height:0}
+.enhanced .frame {margin:0}
+.enhanced .slide {display:none;margin:0;position:absolute;inset:0;transform-origin:top left;transform:scale(var(--fit,1))}
+.enhanced .slide.is-current {display:grid}
+.enhanced #controls {display:block;color:#e3efe8;border-top:1px solid #305047;background:#0c211f}
+#controls .meter {height:3px;background:#203c36}
+#controls #progress {display:block;height:100%;width:0;background:#82d7ae;transition:width .2s ease}
+#controls .bar-ui {min-height:55px;display:flex;align-items:center;justify-content:space-between;padding:6px 18px;gap:14px}
+#controls .bar-ui > div {display:flex;align-items:center;gap:7px}
+#controls .ui-name {font-size:14px;font-weight:700;color:#b5d0c2;margin-right:14px}
+#controls .ui-help {font-size:12px;color:#95b1a4}
+#controls button {border:1px solid #395c53;background:transparent;border-radius:4px;padding:5px 10px;min-height:35px;font-size:13px;color:#def0e5}
+#controls button:hover {background:#203f37}
+#controls #position {min-width:55px;font-size:13px;color:#bdd6c9;text-align:center;font-variant-numeric:tabular-nums}
+dialog {max-width:min(640px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto;color:#152e27;background:#eff5f0;border:1px solid #93b0a3;border-radius:7px;padding:24px;font-size:17px;box-shadow:0 14px 85px #0008}
+dialog::backdrop {background:#061310a8}
+dialog h2 {font-size:28px;line-height:1.1;margin:0}
+dialog p {margin:.8em 0}
+dialog .dialog-head {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+dialog button {font:inherit;background:transparent;border:1px solid #a9bcb3;padding:5px 9px;border-radius:3px}
+#overview-list {padding-left:25px}
+#overview-list li {margin:5px 0}
+#overview-list button {display:block;width:100%;text-align:left}
+#overview-list button[aria-current=true] {border-color:#1b785f;background:#d0e8da;color:#064b39;font-weight:700}
+@media (max-width: 720px) and (orientation: portrait) {
+  .enhanced {display:block;height:auto;overflow:visible;padding-bottom:63px}
+  .enhanced #stage {display:block;padding:0}
+  .frame,.enhanced .frame {width:100%!important;height:auto!important}
+  .slide,.enhanced .slide {position:relative;inset:auto;width:100%;height:auto;min-height:calc(100dvh - 57px);max-width:100%;transform:none;overflow:visible;padding:32px 22px 24px;gap:21px;grid-template-rows:auto auto auto}
+  .slide .footer {margin-top:12px;gap:12px;font-size:13px}
+  .cover,.enhanced .cover {min-height:calc(100dvh - 57px);grid-template-rows:auto 1fr auto;overflow:hidden}
+  .cover h1 {font-size:clamp(37px,9.6vw,78px)}
+  .cover .cover-topic {font-size:clamp(24px,6.5vw,48px);line-height:1.12}
+  .cover .cover-date {font-size:15px}
+  .cover footer {font-size:12px}
+  .cover-art .contour {right:-270px}
+  h2 {font-size:clamp(29px,7vw,51px)}
+  .subtitle {font-size:16px}
+  .two,.split,.ablation,.agreement-layout,.evidence-pair,.handoff,.demo .snapshot {grid-template-columns:1fr;gap:22px}
+  .with-divider > :nth-child(2),.coverage {border-left:0;padding-left:0}
+  .results-layout,.pipeline,.dataset,.status-body {gap:16px}
+  .task .definition {min-height:auto;font-size:20px}
+  .timeline {grid-template-columns:1fr 1fr;row-gap:14px}
+  .statline {gap:10px}
+  .statline div+div {padding-left:9px}
+  .statline .number {font-size:clamp(25px,6vw,47px)}
+  .statline span:last-child {font-size:13px}
+  .process {grid-template-columns:1fr 1fr}
+  .process article {min-height:auto}
+  .coverage b {font-size:52px}
+  .table-wrap {overflow:auto}
+  .appendix .references {display:block}
+  .appendix .references p {max-width:none}
+  .appendix .metrics-table {min-width:520px}
+  .enhanced #controls {position:fixed;z-index:5;left:0;right:0;bottom:0}
+  #controls .bar-ui {padding-inline:9px;gap:5px}
+  #controls .bar-ui > div {gap:4px}
+  #controls .ui-name,#controls .ui-help,#controls #print-toggle,#controls #fullscreen-toggle {display:none}
+  #controls button {padding:4px 7px}
+  #controls #position {min-width:43px}
+}
+@media (max-width: 900px) { #controls .ui-help {display:none} }
+@media (prefers-reduced-motion: reduce) { * {scroll-behavior:auto!important;transition:none!important} }
+@page {size: 13.33333in 7.5in; margin:0}
+@media print {
+  html,body,body.enhanced {height:auto!important;overflow:visible!important;display:block!important;padding:0!important;background:#fff!important}
+  * {print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #controls,dialog,.demo-toolbar {display:none!important}
+  #stage,.enhanced #stage,.frame,.enhanced .frame {width:auto!important;height:auto!important;display:block!important;padding:0!important;margin:0!important}
+  body .slide,body.enhanced .slide {display:grid!important;position:relative!important;inset:auto!important;width:1280px!important;height:720px!important;min-height:0!important;transform:none!important;break-after:page;break-inside:avoid;margin:0!important}
+  body .slide:last-child {break-after:auto}
+  .demo .snapshot {display:none!important}
+  .demo .snapshot[data-timeframe="1"] {display:grid!important}
+  .demo .truth .masked {display:none!important}
+  .demo .truth .revealed {display:block!important}
+  .demo {grid-template-rows:1fr auto}
+}
+</style></head><body>
+<main id="stage" aria-label="Слайды защиты"><div id="frame" class="frame"><section class="slide cover" aria-labelledby="title-1" data-title="MarketScreener">
+  <div class="cover-art" aria-hidden="true"><div class="cover-grid"></div><i class="contour"></i><i class="contour"></i><i class="contour"></i><i class="contour"></i></div>
+  <header><span class="kicker">Защита учебного проекта</span></header>
+  <div class="cover-main"><h1 id="title-1">MarketScreener</h1><p class="cover-topic">Разворот RD и направление цены</p><p class="cover-date">Две модели на свечах 1, 5 и 15 минут</p></div>
+  <footer><span>Исторические данные · октябрь 2026</span><span>13 декабря 2026</span></footer>
+  <template class="speaker-note"><ul><li>Открытие, 15–20 секунд. Коротко назвать две задачи: распознать локальный разворот RD и оценить направление цены через три свечи.</li><li>Сразу уточнить, что основной результат проверен на истории. Пример раскроет прогноз и фактическую метку по очереди.</li></ul><h3>Источники</h3><ul><li>Требования организатора из переписки и отчёт reports/multitimeframe.md.</li></ul></template>
+</section><section class="slide " aria-labelledby="title-2" data-title="Шесть моделей обошли базовые правила">
+      <header><span class="kicker">Результаты</span><h2 id="title-2">Шесть моделей обошли базовые правила</h2><p class="subtitle">Macro F1 на историческом тесте 24–27 октября 2026 года, UTC.</p></header>
+      <div class="slide-body"><div class="results-layout"><div class="legend" aria-label="Легенда"><span><i class="swatch" aria-hidden="true"></i>Модель LightGBM</span><span><i class="swatch reference" aria-hidden="true"></i>Базовое правило</span></div>
+      <div class="two"><article aria-label="Разворот RD, macro F1"><h3 class="panel-title">Разворот RD</h3><div class="chart"><div class="chart-axis" aria-hidden="true"><span></span><div class="ticks"><span>0,0</span><span>0,2</span><span>0,4</span><span>0,6</span><span>0,8</span><span>1,0</span></div></div><div class="chart-pair"><div class="tf">1 мин<small>1 312 107 окон</small></div><div class="chart-bars"><div class="bar " aria-label="Модель 0,640"><span class="track" aria-hidden="true"><i class="fill" style="--value:0.6395792387"></i></span><span class="val">0,640</span></div><div class="bar reference" aria-label="Правило 0,427"><span class="track" aria-hidden="true"><i class="fill" style="--value:0.4266691788"></i></span><span class="val">0,427</span></div></div></div><div class="chart-pair"><div class="tf">5 мин<small>223 824 окон</small></div><div class="chart-bars"><div class="bar " aria-label="Модель 0,597"><span class="track" aria-hidden="true"><i class="fill" style="--value:0.5970565174"></i></span><span class="val">0,597</span></div><div class="bar reference" aria-label="Правило 0,458"><span class="track" aria-hidden="true"><i class="fill" style="--value:0.4581955897"></i></span><span class="val">0,458</span></div></div></div><div class="chart-pair"><div class="tf">15 мин<small>59 208 окон</small></div><div class="chart-bars"><div class="bar " aria-label="Модель 0,584"><span class="track" aria-hidden="true"><i class="fill" style="--value:0.5840228993"></i></span><span class="val">0,584</span></div><div class="bar reference" aria-label="Правило 0,461"><span class="track" aria-hidden="true"><i class="fill" style="--value:0.4611970496"></i></span><span class="val">0,461</span></div></div></div></div></article><article aria-label="Направление цены, macro F1"><h3 class="panel-title">Направление цены</h3><div class="chart"><div class="chart-axis" aria-hidden="true"><span></span><div class="ticks"><span>0,0</span><span>0,2</span><span>0,4</span><span>0,6</span><span>0,8</span><span>1,0</span></div></div><div class="chart-pair"><div class="tf">1 мин<small>1 312 107 окон</small></div><div class="chart-bars"><div class="bar " aria-label="Модель 0,544"><span class="track" aria-hidden="true"><i class="fill" style="--value:0.5439272035"></i></span><span class="val">0,544</span></div><div class="bar reference" aria-label="Правило 0,349"><span class="track" aria-hidden="true"><i class="fill" style="--value:0.3488176627"></i></span><span class="val">0,349</span></div></div></div><div class="chart-pair"><div class="tf">5 мин<small>223 824 окон</small></div><div class="chart-bars"><div class="bar " aria-label="Модель 0,471"><span class="track" aria-hidden="true"><i class="fill" style="--value:0.4710624122"></i></span><span class="val">0,471</span></div><div class="bar reference" aria-label="Правило 0,351"><span class="track" aria-hidden="true"><i class="fill" style="--value:0.3507313464"></i></span><span class="val">0,351</span></div></div></div><div class="chart-pair"><div class="tf">15 мин<small>59 208 окон</small></div><div class="chart-bars"><div class="bar " aria-label="Модель 0,424"><span class="track" aria-hidden="true"><i class="fill" style="--value:0.4242221957"></i></span><span class="val">0,424</span></div><div class="bar reference" aria-label="Правило 0,362"><span class="track" aria-hidden="true"><i class="fill" style="--value:0.3620977475"></i></span><span class="val">0,362</span></div></div></div></div></article></div>
+      <p class="note-strip">На 15 минутах пригодные окна появились 25 октября. Сравниваем модель с правилом на тех же окнах.</p></div></div>
+      <footer class="footer"><p>Источник · отчёт проверки MarketScreener, 24–27 октября 2026.</p><span class="folio" aria-hidden="true">02</span></footer>
+      <template class="speaker-note"><ul><li>Сначала показать разницу внутри одного таймфрейма. Все шесть моделей лучше своих правил, и преимущество видно в каждый день с пригодными окнами.</li><li>Для цены правилом служит возврат к среднему. Для разворота используется правило по прошлому движению RD. Класс большинства и balanced accuracy есть в приложении.</li></ul><h3>Источники</h3><ul><li>reports/multitimeframe.json → models.{reversal,price_direction}.{1,5,15}.</li><li>reports/multitimeframe.md → «Ретроспективная проверка».</li></ul></template>
+    </section><section class="slide " aria-labelledby="title-3" data-title="Два прогноза из одного окна">
+      <header><span class="kicker">Задачи</span><h2 id="title-3">Два прогноза из одного окна</h2><p class="subtitle">Для обоих прогнозов берём 64 последовательные закрытые свечи выбранного масштаба.</p></header>
+      <div class="slide-body"><div class="two with-divider">
+      <article class="task"><span class="rule-label">Событие RD</span><h3>Разворот на последней свече</h3><p class="definition">Оцениваем, является ли текущая точка RD <strong>локальным экстремумом</strong>.</p>
+      <div><div class="class-key"><span>TURN_DOWN</span><span>NO_TURN</span><span>TURN_UP</span></div><div class="relation"><div><p>В прогнозе</p><p>Событие на последней закрытой свече.</p></div><div><p>Для метки</p><p>По три соседних свечи с каждой стороны и порог значимости.</p></div></div></div></article>
+      <article class="task"><span class="rule-label">Будущая цена</span><h3>Цена закрытия через три свечи</h3><p class="definition">Оцениваем <strong>направление цены закрытия</strong> относительно текущей цены.</p>
+      <div><div class="class-key"><span>PRICE_DOWN</span><span>PRICE_FLAT</span><span>PRICE_UP</span></div><div class="relation"><div><p>В прогнозе</p><p>Горизонты 3, 15 и 45 минут на трёх масштабах.</p></div><div><p>Для метки</p><p>Цена через три свечи и нейтральная зона из доступной истории.</p></div></div></div></article></div></div>
+      <footer class="footer"><p>Метку каждой задачи можно подтвердить через три свечи выбранного масштаба.</p><span class="folio" aria-hidden="true">03</span></footer>
+      <template class="speaker-note"><ul><li>Предыдущий технический выход turn_state кодировал состояние после события RD. Модель PRICE обучена непосредственно на будущей цене закрытия.</li><li>Нейтральную полосу рассчитываем по медиане абсолютных логарифмических изменений за 16 прошлых шагов. Нижняя граница равна одному базисному пункту.</li></ul><h3>Источники</h3><ul><li>reports/multitimeframe.md → «Какие задачи решают модели».</li><li>src/labels/__init__.py и src/multitimeframe/price.py.</li></ul></template>
+    </section><section class="slide " aria-labelledby="title-4" data-title="Проверка идёт строго по времени">
+      <header><span class="kicker">Данные и методика</span><h2 id="title-4">Проверка идёт строго по времени</h2><p class="subtitle">Замороженная октябрьская выгрузка MarketScreener. Целостность файлов проверена по SHA‑256.</p></header>
+      <div class="slide-body"><div class="dataset"><div class="statline"><div><span class="number">8 184 077</span><span>исходных минутных свечей</span></div><div><span class="number">243</span><span>инструмента</span></div><div><span class="number">5 698</span><span>проверенных CSV</span></div></div>
+      <div class="timeline" aria-label="Временные части октября"><div class="phase"><h3>Обучение</h3><p>1–15 окт.</p></div><div class="phase"><h3>Отбор</h3><p>17–19 окт.</p></div><div class="phase"><h3>Калибровка</h3><p>20–21 окт.</p></div><div class="phase"><h3>Пороги</h3><p>22–23 окт.</p></div><div class="phase test"><h3>Тест</h3><p>24–27 окт.</p></div></div>
+      <p class="note-strip">Границы учитывают всю историю входа и момент подтверждения метки. У каждого класса одинаковый вес в macro F1.</p></div></div>
+      <footer class="footer"><p>Источник · манифесты 1m, 5m и 15m. Даты в UTC. За 16 октября файлов нет.</p><span class="folio" aria-hidden="true">04</span></footer>
+      <template class="speaker-note"><ul><li>Разбиение задано до итогового сравнения. Дополнительный буфер у внутренних границ составляет 8 минут, сверх окон входа и горизонта.</li><li>Период 24–27 октября уже использовали для оценки прежней версии. Нужен следующий архив для независимой проверки переноса.</li></ul><h3>Источники</h3><ul><li>manifests/timeframes/{1,5,15}/dataset.json → raw_audit, partitions.</li><li>configs/timeframes.json → split_starts_utc, embargo_minutes.</li><li>reports/data-audit.md.</li></ul></template>
+    </section><section class="slide " aria-labelledby="title-5" data-title="Как модель получает прогноз">
+      <header><span class="kicker">Пайплайн</span><h2 id="title-5">Как модель получает прогноз</h2><p class="subtitle">Все признаки считаем по закрытым свечам одним способом при обучении и при инференсе.</p></header>
+      <div class="slide-body"><div class="pipeline"><div class="process" aria-label="Четыре шага подготовки прогноза"><article><span class="step">01 / Вход</span><h3>Минутный ряд</h3><p>RD, open, high, low, close и объём.</p></article><article><span class="step">02 / Агрегация</span><h3>Закрытые свечи</h3><p>Полные интервалы UTC. Пропуск прерывает ряд.</p></article><article><span class="step">03 / Окно</span><h3>64 свечи подряд</h3><p>Изменения цены, форма RD и объём внутри окна.</p></article><article><span class="step">04 / Инференс</span><h3>Две модели LightGBM</h3><p>Отдельные классы и калиброванные вероятности.</p></article></div>
+      <div class="table-wrap"><table class="process-table" aria-label="Входная история и горизонт"><thead><tr><th scope="col">Таймфрейм</th><th scope="col">Свечей во входе</th><th scope="col">Минутных строк</th><th scope="col">Горизонт цены</th></tr></thead><tbody><tr><td>1 мин</td><td>64</td><td>64</td><td>3 мин</td></tr><tr><td>5 мин</td><td>64</td><td>320</td><td>15 мин</td></tr><tr><td>15 мин</td><td>64</td><td>960</td><td>45 мин</td></tr></tbody></table></div></div></div>
+      <footer class="footer"><p>Для старших таймфреймов минутную историю выравниваем по границам свечей.</p><span class="folio" aria-hidden="true">05</span></footer>
+      <template class="speaker-note"><ul><li>Агрегация сохраняет первый open, максимум high, минимум low, последние close и RD, сумму объёма.</li><li>Текущий API-контракт содержит 64 минутные строки. Для 5m и 15m нужна история длиннее или готовые свечи нужного масштаба.</li></ul><h3>Источники</h3><ul><li>src/multitimeframe/bars.py, context.py, predict.py.</li><li>reports/defense-guide.md → «Формат передачи и границы проверки».</li></ul></template>
+    </section><section class="slide " aria-labelledby="title-6" data-title="Эффект подокон оказался небольшим">
+      <header><span class="kicker">Эксперименты</span><h2 id="title-6">Эффект подокон оказался небольшим</h2><p class="subtitle">Проверили дополнительные сводки по группам из 3, 5 и 15 уже закрытых свечей.</p></header>
+      <div class="slide-body"><div class="ablation-layout"><div class="ablation">
+      <article class="compare"><span class="rule-label">1 мин · разворот RD</span><h3 style="margin-top:8px">Одинаковые окна ретротеста</h3><div class="pair-numbers"><div><b>0,63916</b><span>прежняя модель v2</span></div><div><b>0,63958</b><span>новый вариант с подокнами</span></div></div><p class="compare-context">Менялись также параметры обучения и отбор примеров. По этому сравнению нельзя выделить эффект самих подокон.</p></article>
+      <article class="compare"><span class="rule-label">5 мин · направление цены</span><h3 style="margin-top:8px">Контрольное сравнение</h3><div class="pair-numbers"><div><b>0,46914</b><span>версия без подокон</span></div><div><b>0,46790</b><span>версия с подокнами</span></div></div><p class="compare-context">На одних данных и с одинаковыми настройками чуть лучше оказалась версия без подокон. Её и оставили.</p></article></div>
+      <p class="note-strip">Метрика macro F1. Слева тест 24–27 октября, справа валидация 23 октября.</p></div></div>
+      <footer class="footer"><p>Источники · отчёты v2 и многошкального эксперимента.</p><span class="folio" aria-hidden="true">06</span></footer>
+      <template class="speaker-note"><ul><li>Разница слева составляет около 0,00042 macro F1. Не представлять её как доказательство большого улучшения.</li><li>Справа различался набор признаков. Дополнительные признаки не дали уверенного преимущества, поэтому для 5m выбрана простая модель.</li></ul><h3>Источники</h3><ul><li>reports/evaluation-v2.json → events.lightgbm.macro_f1.</li><li>reports/multitimeframe.json → models.reversal.1 и models.price_direction.5.development_ablation.</li></ul></template>
+    </section><section class="slide dark" aria-labelledby="title-7" data-title="Один исторический прогноз">
+      <header><span class="kicker">Офлайн-демо</span><h2 id="title-7">Один исторический прогноз</h2><p class="subtitle">25 октября 2026, 08:15 UTC. Первый пригодный общий срез, инструмент обезличен.</p></header>
+      <div class="slide-body"><div class="demo" id="demo"><div class="demo-toolbar"><div class="tabs" role="tablist" aria-label="Выберите таймфрейм">
+      <button type="button" role="tab" id="demo-tab-1" aria-controls="demo-panel-1" aria-selected="true" tabindex="0" data-timeframe="1">1 мин</button><button type="button" role="tab" id="demo-tab-5" aria-controls="demo-panel-5" aria-selected="false" tabindex="-1" data-timeframe="5">5 мин</button><button type="button" role="tab" id="demo-tab-15" aria-controls="demo-panel-15" aria-selected="false" tabindex="-1" data-timeframe="15">15 мин</button></div>
+      <button type="button" class="action" id="reveal" aria-pressed="false">Показать фактические метки</button></div>
+      <div class="snapshot" id="demo-panel-1" role="tabpanel" data-timeframe="1" aria-labelledby="demo-tab-1"><article class="model"><h3>Разворот RD</h3><p class="pred">TURN_UP</p><div class="scores" aria-label="Вероятности классов"><div class="score "><span>TURN_DOWN</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.000002537576"></i></span><b>&lt;0,1%</b></div><div class="score "><span>NO_TURN</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.483333667335"></i></span><b>48,3%</b></div><div class="score winner"><span>TURN_UP</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.516663795089"></i></span><b>51,7%</b></div></div>
+          <div></div><div class="truth" data-open="false"><span class="masked">Фактическая метка стала известна в 08:18 UTC.</span><span class="revealed"><b>NO_TURN</b> <span class="truth-wrong">· Ошибка</span><br>08:18 UTC · момент подтверждения</span></div></article><article class="model"><h3>Направление цены</h3><p class="pred">PRICE_FLAT</p><div class="scores" aria-label="Вероятности классов"><div class="score "><span>PRICE_DOWN</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.294180725558"></i></span><b>29,4%</b></div><div class="score winner"><span>PRICE_FLAT</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.403927733597"></i></span><b>40,4%</b></div><div class="score "><span>PRICE_UP</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.301891540845"></i></span><b>30,2%</b></div></div>
+          <div></div><div class="truth" data-open="false"><span class="masked">Фактическая метка стала известна в 08:18 UTC.</span><span class="revealed"><b>PRICE_FLAT</b> <span class="truth-right">· Совпадение</span><br>08:18 UTC · момент подтверждения</span></div></article></div><div class="snapshot" id="demo-panel-5" role="tabpanel" data-timeframe="5" aria-labelledby="demo-tab-5" hidden><article class="model"><h3>Разворот RD</h3><p class="pred">NO_TURN</p><div class="scores" aria-label="Вероятности классов"><div class="score "><span>TURN_DOWN</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.000004764305"></i></span><b>&lt;0,1%</b></div><div class="score winner"><span>NO_TURN</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.896308855535"></i></span><b>89,6%</b></div><div class="score "><span>TURN_UP</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.103686380160"></i></span><b>10,4%</b></div></div>
+          <div></div><div class="truth" data-open="false"><span class="masked">Фактическая метка стала известна в 08:30 UTC.</span><span class="revealed"><b>NO_TURN</b> <span class="truth-right">· Совпадение</span><br>08:30 UTC · момент подтверждения</span></div></article><article class="model"><h3>Направление цены</h3><p class="pred">PRICE_DOWN</p><div class="scores" aria-label="Вероятности классов"><div class="score winner"><span>PRICE_DOWN</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.663990634128"></i></span><b>66,4%</b></div><div class="score "><span>PRICE_FLAT</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.245515788649"></i></span><b>24,6%</b></div><div class="score "><span>PRICE_UP</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.090493577223"></i></span><b>9,0%</b></div></div>
+          <div></div><div class="truth" data-open="false"><span class="masked">Фактическая метка стала известна в 08:30 UTC.</span><span class="revealed"><b>PRICE_DOWN</b> <span class="truth-right">· Совпадение</span><br>08:30 UTC · момент подтверждения</span></div></article></div><div class="snapshot" id="demo-panel-15" role="tabpanel" data-timeframe="15" aria-labelledby="demo-tab-15" hidden><article class="model"><h3>Разворот RD</h3><p class="pred">NO_TURN</p><div class="scores" aria-label="Вероятности классов"><div class="score "><span>TURN_DOWN</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.000037579252"></i></span><b>&lt;0,1%</b></div><div class="score winner"><span>NO_TURN</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.880089576615"></i></span><b>88,0%</b></div><div class="score "><span>TURN_UP</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.119872844132"></i></span><b>12,0%</b></div></div>
+          <div></div><div class="truth" data-open="false"><span class="masked">Фактическая метка стала известна в 09:00 UTC.</span><span class="revealed"><b>NO_TURN</b> <span class="truth-right">· Совпадение</span><br>09:00 UTC · момент подтверждения</span></div></article><article class="model"><h3>Направление цены</h3><p class="pred">PRICE_DOWN</p><div class="scores" aria-label="Вероятности классов"><div class="score winner"><span>PRICE_DOWN</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.494387577397"></i></span><b>49,4%</b></div><div class="score "><span>PRICE_FLAT</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.335580834962"></i></span><b>33,6%</b></div><div class="score "><span>PRICE_UP</span><span class="track" aria-hidden="true"><i class="fill" style="--value:0.170031587641"></i></span><b>17,0%</b></div></div>
+          <div></div><div class="truth" data-open="false"><span class="masked">Фактическая метка стала известна в 09:00 UTC.</span><span class="revealed"><b>PRICE_DOWN</b> <span class="truth-right">· Совпадение</span><br>09:00 UTC · момент подтверждения</span></div></article></div>
+      <p class="block-note">Пример показывает работу инференса. Для оценки качества используем все пригодные тестовые окна.</p></div></div>
+      <footer class="footer"><p>Источник · детерминированный исторический replay. Метки раскрываются после прогноза.</p><span class="folio" aria-hidden="true">07</span></footer>
+      <template class="speaker-note"><ul><li>Показать 1 минуту. Модель предсказала TURN_UP с вероятностью 51,7%, после раскрытия видно NO_TURN. Это ошибка. Цена показала PRICE_FLAT, фактическая метка совпала.</li><li>Переключить на 5 или 15 минут. Обратить внимание на время подтверждения и на то, как распределены три вероятности.</li><li>В расчёт прогноза передаются только свечи, закрытые к 08:15 UTC. Кнопка показывает сохранённый исторический результат, а не вызывает сервер.</li></ul><h3>Источники</h3><ul><li>artifacts/timeframes/defense-replay.json, сгенерирован src.multitimeframe.replay.</li><li>Проверку можно воспроизвести с локальной копией выгрузки.</li></ul></template>
+    </section><section class="slide " aria-labelledby="title-8" data-title="Согласие моделей на 15 минутах">
+      <header><span class="kicker">Дополнительный эксперимент</span><h2 id="title-8">Согласие моделей на 15 минутах</h2><p class="subtitle">Измерили долю верных направленных прогнозов цены на тех же тестовых датах.</p></header>
+      <div class="slide-body"><div class="agreement-layout"><div class="agreement-compare"><div class="compare-row"><div><h3>Все направленные прогнозы цены</h3><small>33 932 прогнозов</small></div><b>42,96%</b></div><div class="track reference" aria-hidden="true"><i style="--value:0.4295944830838147"></i></div><div class="compare-row"><div><h3>Цена и разворот указывают одну сторону</h3><small>4 459 совпадений</small></div><b>48,71%</b></div><div class="track" aria-hidden="true"><i style="--value:0.48710473200269117"></i></div></div>
+      <div class="coverage"><span class="rule-label">Доля всех окон</span><b>7,53%</b><p>Фильтр применим редко. Его оценивали по направлению цены, без расчёта сделок и доходности.</p></div></div></div>
+      <footer class="footer"><p>Источник · ретротест 15m, 59 208 окон. Для двух долей точности разные знаменатели.</p><span class="folio" aria-hidden="true">08</span></footer>
+      <template class="speaker-note"><ul><li>Две доли условные: 42,96% среди направленных прогнозов цены, 48,71% среди прогнозов, где оба выхода согласны по направлению.</li><li>Покрытие считается от всех 59 208 окон. Это простой фильтр, отдельная совместная модель не обучалась.</li></ul><h3>Источники</h3><ul><li>reports/multitimeframe.json → agreement_diagnostic.15.</li><li>reports/multitimeframe.md → «Проверка дополнительного контекста».</li></ul></template>
+    </section><section class="slide " aria-labelledby="title-9" data-title="Исторический прогон и статус API">
+      <header><span class="kicker">Границы проверки</span><h2 id="title-9">Исторический прогон и статус API</h2><p class="subtitle">Качество оцениваем по историческому тесту. Запрос к API проверяем отдельно.</p></header>
+      <div class="slide-body"><div class="status-body"><div class="evidence-pair"><article><span class="rule-label">Подтверждено офлайн</span><h3>Модели запускаются и дают прогноз</h3><p>Проверили все шесть моделей после распаковки. На историческом срезе для прогноза использовали только закрытые к этому моменту свечи.</p><p>Прошли 45 тестов. Обе модели 15m и их манифесты воспроизвелись побайтно.</p></article>
+      <article><span class="rule-label">Проверка 13 декабря 2026</span><p class="live-code">HTTP 401</p><p class="evidence-date">Ответ DS API на запрос актуальных окон</p><p>Окна <code>READY</code> не получены. Качество на потоке и интеграция со штатным адаптером остаются непроверенными.</p></article></div>
+      <p class="note-strip">Октябрьские даты уже использовали для v2. Для независимой оценки нужен новый период.</p></div></div>
+      <footer class="footer"><p>Источники · отчёт проверки и сохранённый результат запроса DS API от 13.12.2026.</p><span class="folio" aria-hidden="true">09</span></footer>
+      <template class="speaker-note"><ul><li>HTTP 401 означает, что запрос не прошёл авторизацию. По одному ответу нельзя установить причину. Реальные окна не получены, поэтому результат нельзя назвать проверкой модели на потоке.</li><li>По переписке организатор предусмотрел офлайн-демонстрацию на защите и самостоятельно выполнит интеграцию с платформой.</li></ul><h3>Источники</h3><ul><li>artifacts/defense-check/live-2026-12-13.json → ds_http_401, no_prediction.</li><li>reports/multitimeframe.md → «Демонстрация и следующий этап».</li><li>Инструкция организатора о формате защиты и последующей интеграции.</li></ul></template>
+    </section><section class="slide dark" aria-labelledby="title-10" data-title="Что готово к передаче">
+      <header><span class="kicker">Материалы проекта</span><h2 id="title-10">Что готово к передаче</h2><p class="subtitle">Комплект позволяет показать прогноз, открыть метрики и повторить офлайн-прогон.</p></header>
+      <div class="slide-body"><div class="handoff"><article><h3>Материалы защиты</h3><ul><li>Два прогноза на каждом из трёх масштабов.</li><li>Демо с вероятностями и фактическими метками.</li><li>Архив моделей, схемы входа и команды воспроизведения.</li></ul><div class="links"><a href="https://github.com/alexmart1997/marketscreener-rd-turn/commit/4061754" rel="noreferrer">Код и отчёты на GitHub</a></div></article>
+      <article><h3>Два следующих прогона</h3><ul><li>Проверка качества на новом историческом периоде с зафиксированными настройками.</li><li>Проверка на потоке после получения рабочего доступа и истории для 5m и 15m.</li></ul><p class="block-note" style="margin-top:17px">Интеграцию в платформу проводит организатор.</p></article></div></div>
+      <footer class="footer"><p>Архив проекта · marketscreener-defense-timeframes.zip. GitHub · 4061754.</p><span class="folio" aria-hidden="true">10</span></footer>
+      <template class="speaker-note"><ul><li>Главная ценность для защиты: показаны две разные задачи, для каждой есть цифры относительно собственной базы и можно раскрыть ошибку на конкретном примере.</li><li>Перейти к вопросам. Для деталей открыть приложение с точными метриками и объёмами выборок.</li></ul><h3>Источники</h3><ul><li>README.md и reports/defense-guide.md.</li><li>Версия проекта 4061754.</li></ul></template>
+    </section><section class="slide " aria-labelledby="title-11" data-title="Точные метрики по моделям">
+      <header><span class="kicker">Приложение</span><h2 id="title-11">Точные метрики по моделям</h2><p class="subtitle">На 1 и 5 минутах пригодны 24–27 октября, на 15 минутах 25–27 октября.</p></header>
+      <div class="slide-body"><div class="appendix"><div class="table-wrap"><table class="metrics-table" aria-label="Точные метрики по моделям"><thead><tr><th scope="col">Задача</th><th scope="col">Масштаб</th><th scope="col">Окон</th><th scope="col">F1 модели</th><th scope="col">F1 правила</th><th scope="col">F1 большинства</th><th scope="col">Balanced accuracy модели</th></tr></thead><tbody><tr><td>Разворот RD</td><td>1 мин</td><td>1 312 107</td><td class="primary">0,6396</td><td>0,4267</td><td>0,3184</td><td>0,6938</td></tr><tr><td>Разворот RD</td><td>5 мин</td><td>223 824</td><td class="primary">0,5971</td><td>0,4582</td><td>0,3148</td><td>0,6944</td></tr><tr><td>Разворот RD</td><td>15 мин</td><td>59 208</td><td class="primary">0,5840</td><td>0,4612</td><td>0,3126</td><td>0,6748</td></tr><tr><td>Направление цены</td><td>1 мин</td><td>1 312 107</td><td class="primary">0,5439</td><td>0,3488</td><td>0,1755</td><td>0,5427</td></tr><tr><td>Направление цены</td><td>5 мин</td><td>223 824</td><td class="primary">0,4711</td><td>0,3507</td><td>0,1741</td><td>0,4716</td></tr><tr><td>Направление цены</td><td>15 мин</td><td>59 208</td><td class="primary">0,4242</td><td>0,3621</td><td>0,1779</td><td>0,4241</td></tr></tbody></table></div>
+      <div class="references"><p>F1 в таблице означает macro F1. Базовое правило цены оценивает возврат к среднему. Для RD используется правило по прошлому движению RD.</p><a href="https://github.com/alexmart1997/marketscreener-rd-turn/blob/4061754/reports/multitimeframe.json" rel="noreferrer">Метрики по классам и дням</a></div></div></div>
+      <footer class="footer"><p>Источник · проверка MarketScreener на историческом наборе, UTC.</p><span class="folio" aria-hidden="true">11</span></footer>
+      <template class="speaker-note"><ul><li>Это справочный слайд. Если нужен ответ по отдельному классу или дню, полная таблица доступна в JSON.</li><li>Macro F1 усредняет F1 трёх классов с равным весом. Balanced accuracy усредняет recall трёх классов.</li></ul><h3>Источники</h3><ul><li>reports/multitimeframe.json → models → metrics и per_day.</li></ul></template>
+    </section></div></main>
+<nav id="controls" aria-label="Управление презентацией"><div class="meter" aria-hidden="true"><i id="progress"></i></div><div class="bar-ui"><div><span class="ui-name">MarketScreener</span><button id="overview-toggle" type="button" title="Все слайды (O)">Слайды</button><button id="notes-toggle" type="button" title="Заметки докладчика (N)">Заметки</button></div><div><span class="ui-help">← → перелистывание</span><button id="fullscreen-toggle" type="button" title="На весь экран (F)">Во весь экран</button><button id="print-toggle" type="button" title="Печать или PDF">Печать</button><button id="previous" type="button" aria-label="Предыдущий слайд" title="Предыдущий слайд">←</button><span id="position" role="status"></span><button id="next" type="button" aria-label="Следующий слайд" title="Следующий слайд">→</button></div></div></nav>
+<dialog id="overview" aria-labelledby="overview-title"><div class="dialog-head"><h2 id="overview-title">Слайды</h2><button type="button" data-close aria-label="Закрыть список">Закрыть</button></div><ol id="overview-list"></ol></dialog>
+<dialog id="notes" aria-labelledby="notes-title"><div class="dialog-head"><h2 id="notes-title">Заметки докладчика</h2><button type="button" data-close aria-label="Закрыть заметки">Закрыть</button></div><div id="notes-content"></div></dialog>
+<noscript><p style="color:#def0e5;padding:15px">Слайды можно прокручивать. Для переключателей в демо и заметок включите JavaScript.</p></noscript>
+<script>(() => {
+  'use strict';
+
+  function init() {
+    const find = (id) => document.getElementById(id);
+    const stage = find('stage');
+    const frame = find('frame');
+    if (!stage || !frame) return;
+    const slides = Array.from(frame.children).filter((item) => item.classList.contains('slide'));
+    if (!slides.length) return;
+
+    const previous = find('previous');
+    const next = find('next');
+    const position = find('position');
+    const progress = find('progress');
+    const overview = find('overview');
+    const overviewToggle = find('overview-toggle');
+    const overviewList = find('overview-list');
+    const notes = find('notes');
+    const notesToggle = find('notes-toggle');
+    const notesTitle = find('notes-title');
+    const notesContent = find('notes-content');
+    const fullscreenToggle = find('fullscreen-toggle');
+    const fullscreenTarget = document.documentElement;
+    const mobile = window.matchMedia('(max-width: 720px) and (orientation: portrait)');
+    const outlineButtons = [];
+    const dialogControls = new Map([[overview, overviewToggle], [notes, notesToggle]]);
+    const nativeDialogs = new Set();
+    const slideWidth = 1280;
+    const slideHeight = 720;
+    let current = -1;
+    let openedDialog = null;
+    let fitRequest = 0;
+
+    function slideTitle(index) {
+      return slides[index].dataset.title || `Слайд ${index + 1}`;
+    }
+
+    function fitFrame() {
+      fitRequest = 0;
+      if (mobile.matches) {
+        for (const property of ['--fit', 'width', 'height']) frame.style.removeProperty(property);
+        return;
+      }
+      const css = window.getComputedStyle(stage);
+      const px = (value) => Number.parseFloat(value) || 0;
+      const roomWidth = stage.clientWidth - px(css.paddingLeft) - px(css.paddingRight);
+      const roomHeight = stage.clientHeight - px(css.paddingTop) - px(css.paddingBottom);
+      if (roomWidth <= 0 || roomHeight <= 0) return;
+      const scale = Math.min(roomWidth / slideWidth, roomHeight / slideHeight);
+      frame.style.setProperty('--fit', String(scale));
+      frame.style.width = `${slideWidth * scale}px`;
+      frame.style.height = `${slideHeight * scale}px`;
+    }
+
+    function queueFit() {
+      if (!fitRequest) fitRequest = window.requestAnimationFrame(fitFrame);
+    }
+
+    function updateNotes() {
+      if (notesTitle) notesTitle.textContent = slideTitle(current);
+      if (!notesContent) return;
+      const template = slides[current].querySelector('template.speaker-note');
+      notesContent.replaceChildren();
+      if (template?.content) {
+        notesContent.append(template.content.cloneNode(true));
+      } else {
+        notesContent.textContent = 'Для этого слайда заметок нет.';
+      }
+      notesContent.scrollTop = 0;
+    }
+
+    function writeHash(index, replace) {
+      const hash = `#${index + 1}`;
+      if (window.location.hash === hash) return;
+      try {
+        window.history[replace ? 'replaceState' : 'pushState'](window.history.state, '', hash);
+      } catch {
+        if (replace) window.location.replace(hash);
+        else window.location.hash = hash;
+      }
+    }
+
+    function selectSlide(index, historyMode = 'push') {
+      const bounded = Math.min(slides.length - 1, Math.max(0, index));
+      if (current !== bounded) {
+        const relocateFocus = current >= 0 && slides[current].contains(document.activeElement);
+        current = bounded;
+        slides.forEach((slide, number) => {
+          const active = number === current;
+          slide.classList.toggle('is-current', active);
+          slide.setAttribute('aria-hidden', String(!active));
+          if ('inert' in slide) slide.inert = !active;
+          const entry = outlineButtons[number];
+          if (entry) {
+            if (active) entry.setAttribute('aria-current', 'true');
+            else entry.removeAttribute('aria-current');
+          }
+        });
+        if (position) position.textContent = `${current + 1} / ${slides.length}`;
+        if (progress) {
+          const percentage = (current + 1) / slides.length * 100;
+          progress.style.width = `${percentage}%`;
+          if (progress.tagName === 'PROGRESS') {
+            progress.max = slides.length;
+            progress.value = current + 1;
+          } else {
+            progress.setAttribute('aria-valuenow', String(current + 1));
+          }
+        }
+        if (previous) previous.disabled = current === 0;
+        if (next) next.disabled = current === slides.length - 1;
+        updateNotes();
+        if (relocateFocus) {
+          if (!slides[current].hasAttribute('tabindex')) slides[current].tabIndex = -1;
+          slides[current].focus({ preventScroll: true });
+        }
+        if (mobile.matches && historyMode === 'push') stage.scrollTop = 0;
+        queueFit();
+      }
+      writeHash(current, historyMode === 'replace');
+    }
+
+    function syncHash() {
+      const hash = window.location.hash.slice(1);
+      const number = /^[0-9]+$/.test(hash) ? Number(hash) : 1;
+      selectSlide(Number.isFinite(number) ? number - 1 : slides.length - 1, 'replace');
+    }
+
+    function finishClose(dialog, restoreFocus) {
+      if (openedDialog === dialog) openedDialog = null;
+      dialog.hidden = true;
+      const control = dialogControls.get(dialog);
+      control?.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) control?.focus({ preventScroll: true });
+    }
+
+    function closeDialog(dialog, restoreFocus = true) {
+      if (!dialog || openedDialog !== dialog) return;
+      if (nativeDialogs.has(dialog)) {
+        if (dialog.open) dialog.close();
+      } else {
+        dialog.removeAttribute('open');
+      }
+      finishClose(dialog, restoreFocus);
+    }
+
+    function toggleDialog(dialog) {
+      if (!dialog) return;
+      if (openedDialog === dialog) {
+        closeDialog(dialog);
+        return;
+      }
+      if (openedDialog) closeDialog(openedDialog, false);
+      if (dialog === notes) updateNotes();
+      dialog.hidden = false;
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+        nativeDialogs.add(dialog);
+      } else {
+        dialog.setAttribute('open', '');
+        dialog.setAttribute('role', 'dialog');
+        dialog.setAttribute('aria-modal', 'true');
+      }
+      openedDialog = dialog;
+      dialogControls.get(dialog)?.setAttribute('aria-expanded', 'true');
+      const focusTarget = dialog === overview ? outlineButtons[current] : null;
+      (focusTarget || dialog.querySelector('[data-close]'))?.focus({ preventScroll: true });
+    }
+
+    if (overviewList) {
+      const isList = /^(OL|UL)$/.test(overviewList.tagName);
+      const list = document.createDocumentFragment();
+      slides.forEach((_, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'overview-item';
+        button.dataset.slideIndex = String(index);
+        button.textContent = `${index + 1}. ${slideTitle(index)}`;
+        button.addEventListener('click', () => {
+          closeDialog(overview);
+          selectSlide(index);
+        });
+        outlineButtons.push(button);
+        if (isList) {
+          const entry = document.createElement('li');
+          entry.append(button);
+          list.append(entry);
+        } else {
+          list.append(button);
+        }
+      });
+      overviewList.replaceChildren(list);
+    }
+
+    for (const [dialog, control] of dialogControls) {
+      if (!dialog) continue;
+      dialog.hidden = true;
+      control?.setAttribute('aria-expanded', 'false');
+      control?.addEventListener('click', () => toggleDialog(dialog));
+      dialog.querySelectorAll('[data-close]').forEach((button) => {
+        button.addEventListener('click', () => closeDialog(dialog));
+      });
+      dialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeDialog(dialog);
+      });
+      dialog.addEventListener('close', () => {
+        if (!dialog.open && openedDialog === dialog) finishClose(dialog, true);
+      });
+    }
+
+    const enterFullscreen = fullscreenTarget.requestFullscreen || fullscreenTarget.webkitRequestFullscreen;
+    const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+    const fullscreenAvailable = Boolean(enterFullscreen && exitFullscreen)
+      && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true);
+    const inFullscreen = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+
+    function syncFullscreen() {
+      fullscreenToggle?.setAttribute('aria-pressed', String(inFullscreen()));
+      queueFit();
+    }
+
+    async function toggleFullscreen() {
+      if (!fullscreenAvailable) return;
+      try {
+        if (inFullscreen()) await exitFullscreen.call(document);
+        else await enterFullscreen.call(fullscreenTarget);
+      } catch {
+        // The browser can reject fullscreen in an iframe or without activation.
+      }
+      syncFullscreen();
+    }
+
+    function trapFallbackFocus(event, dialog) {
+      if (event.key !== 'Tab' || nativeDialogs.has(dialog)) return;
+      const enabled = [...dialog.querySelectorAll('button, a[href], input, select, textarea, [tabindex]')]
+        .filter((item) => !item.disabled && item.tabIndex >= 0 && item.getClientRects().length);
+      if (!enabled.length) return;
+      const first = enabled[0];
+      const last = enabled[enabled.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    function handleKey(event) {
+      if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (openedDialog) {
+        if (event.key === 'Escape' && !event.shiftKey) {
+          event.preventDefault();
+          closeDialog(openedDialog);
+        } else {
+          trapFallbackFocus(event, openedDialog);
+        }
+        return;
+      }
+      if (event.shiftKey) return;
+      const target = event.target;
+      if (target instanceof Element && target.closest(
+        'input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role="tablist"], '
+        + '[role="tab"], [role="slider"], [role="listbox"], [role="combobox"], [role="spinbutton"], [data-slide-keys="off"]'
+      )) return;
+      switch (event.key.toLowerCase()) {
+        case 'arrowleft': case 'pageup':
+          event.preventDefault();
+          selectSlide(current - 1);
+          break;
+        case 'arrowright': case 'pagedown':
+          event.preventDefault();
+          selectSlide(current + 1);
+          break;
+        case 'home':
+          event.preventDefault();
+          selectSlide(0);
+          break;
+        case 'end':
+          event.preventDefault();
+          selectSlide(slides.length - 1);
+          break;
+        case 'f':
+          if (fullscreenAvailable && !event.repeat) {
+            event.preventDefault();
+            toggleFullscreen();
+          }
+          break;
+        case 'n':
+          if (notes && !event.repeat) {
+            event.preventDefault();
+            toggleDialog(notes);
+          }
+          break;
+        case 'o':
+          if (overview && !event.repeat) {
+            event.preventDefault();
+            toggleDialog(overview);
+          }
+          break;
+        default:
+          break;
+      }
+    }
+
+    previous?.addEventListener('click', () => selectSlide(current - 1));
+    next?.addEventListener('click', () => selectSlide(current + 1));
+    find('print-toggle')?.addEventListener('click', () => window.print());
+    if (fullscreenToggle) {
+      fullscreenToggle.disabled = !fullscreenAvailable;
+      fullscreenToggle.addEventListener('click', toggleFullscreen);
+    }
+    if (position) {
+      position.setAttribute('aria-live', 'polite');
+      position.setAttribute('aria-atomic', 'true');
+    }
+    if (progress && progress.tagName !== 'PROGRESS') {
+      progress.setAttribute('role', 'progressbar');
+      progress.setAttribute('aria-valuemin', '1');
+      progress.setAttribute('aria-valuemax', String(slides.length));
+    }
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    document.addEventListener('webkitfullscreenchange', syncFullscreen);
+    document.addEventListener('keydown', handleKey);
+    window.addEventListener('hashchange', syncHash);
+    window.addEventListener('popstate', syncHash);
+    window.addEventListener('resize', queueFit);
+    window.visualViewport?.addEventListener('resize', queueFit);
+    if (typeof mobile.addEventListener === 'function') mobile.addEventListener('change', queueFit);
+    else mobile.addListener(queueFit);
+    if (typeof window.ResizeObserver === 'function') new window.ResizeObserver(queueFit).observe(stage);
+    document.body.classList.add('enhanced');
+    syncHash();
+    syncFullscreen();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
+})();
+</script>
+<script>(() => {
+  const demo = document.getElementById('demo');
+  const tabs = Array.from(demo.querySelectorAll('[role="tab"]'));
+  const panels = Array.from(demo.querySelectorAll('[role="tabpanel"]'));
+  const reveal = document.getElementById('reveal');
+  function choose(index, focus = false) {
+    tabs.forEach((tab, i) => {
+      tab.setAttribute('aria-selected', String(i === index));
+      tab.tabIndex = i === index ? 0 : -1;
+    });
+    panels.forEach((panel, i) => { panel.hidden = i !== index; });
+    if (focus) tabs[index].focus();
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => choose(i));
+    tab.addEventListener('keydown', event => {
+      const delta = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+      if (!delta) return;
+      event.preventDefault();
+      event.stopPropagation();
+      choose((i + delta + tabs.length) % tabs.length, true);
+    });
+  });
+  reveal.addEventListener('click', () => {
+    const show = reveal.getAttribute('aria-pressed') !== 'true';
+    reveal.setAttribute('aria-pressed', String(show));
+    reveal.textContent = show ? 'Скрыть фактические метки' : 'Показать фактические метки';
+    demo.querySelectorAll('.truth').forEach(el => { el.dataset.open = String(show); });
+  });
+})();
+</script>
+</body></html>

@@ -1,53 +1,54 @@
-# MarketScreener · Развороты RD
+# MarketScreener — учебный проект
 
-Воспроизводимое учебное решение для `TURN_UP`, `TURN_DOWN` и `NO_TURN`. Прежняя версия `rd-lightgbm-v2` использует 127 признаков из тех же 64 минутных строк и работает на CPU. На 23 октября её macro F1 составил **0,6292** против **0,6030** у v1. Пороги для этого сравнения выбирались 22 октября. На повторном тесте 24–27 октября macro F1 вырос с **0,6135 до 0,6392**, доля ложных разворотов среди `NO_TURN` снизилась с **8,22% до 7,24%**.
+Два самостоятельных прогноза на свечах 1, 5 и 15 минут. Первая модель распознаёт разворот RD на последней закрытой свече. Вторая оценивает направление цены через три свечи. Подготовлены шесть обученных моделей, исторический прогон и презентация с демонстрацией.
 
-[Сравнение версий и повторный аудит](reports/reaudit-v2.md) · [Карточка v2](reports/model-card-v2.md) · [Проверка API и адаптера](reports/online-inference.md)
+## Комплект для сдачи
 
-## Версии для защиты на 1, 5 и 15 минутах
+- [Скачать HTML-презентацию](https://github.com/alexmart1997/marketscreener-rd-turn/releases/download/defense-2026-12-13/MarketScreener-defense.html) и открыть её в браузере. Слайды и интерактивный пример работают офлайн. Стрелки листают слайды, `N` открывает заметки докладчика. Файл также лежит в [репозитории](presentation/MarketScreener-defense.html).
+- [Выпуск с обученными моделями и контрольными суммами](https://github.com/alexmart1997/marketscreener-rd-turn/releases/tag/defense-2026-12-13). Для скачивания нужен доступ к приватному репозиторию.
+- [Отчёт](reports/multitimeframe.md) · [метрики JSON](reports/multitimeframe.json) · [график](reports/multitimeframe.png) · [сценарий защиты](reports/defense-guide.md).
 
-По уточнению организатора теперь есть отдельная модель **направления цены** и отдельная модель **разворота RD** для каждого из трёх таймфреймов. [Сценарий защиты и команды](reports/defense-guide.md) · [Сравнение с базовыми правилами](reports/multitimeframe.md).
+На ретротесте 24–27 октября 2026 все шесть моделей лучше своих базовых правил. На 15 минутах пригодные окна покрывают 25–27 октября. В таблице приведён macro F1 модели и правила на одних и тех же окнах.
+
+| Свечи | Разворот RD | Направление цены | Горизонт цены |
+| --- | ---: | ---: | ---: |
+| 1 мин | **0,640** / 0,427 | **0,544** / 0,349 | 3 мин |
+| 5 мин | **0,597** / 0,458 | **0,471** / 0,351 | 15 мин |
+| 15 мин | **0,584** / 0,461 | **0,424** / 0,362 | 45 мин |
+
+## Демо из чистой копии репозитория
+
+Понадобятся Python 3.12, CPU и [архив `marketscreener-models.zip`](https://github.com/alexmart1997/marketscreener-rd-turn/releases/download/defense-2026-12-13/marketscreener-models.zip). Если на macOS LightGBM сообщает об отсутствии OpenMP, установите `libomp` через Homebrew.
+
+Скачайте архив моделей в `Downloads`. Из корня репозитория выполните:
 
 ```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m zipfile -e "$HOME/Downloads/marketscreener-models.zip" .
+.venv/bin/python -m src.multitimeframe.predict --demo --timeframe all
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+Распаковка кладёт шесть моделей в `artifacts/timeframes/models/` и архивные комплекты в `artifacts/model/` и `artifacts/model-v2/`. Загрузчики проверяют контрольные суммы. Демо возвращает шесть прогнозов на синтетическом ряду без сети и исходного датасета.
+
+## Исторический прогон и повторное обучение
+
+Нужна выданная организатором выгрузка `marketscreener-2026-10-v1` с папками `raw/` и `manifests/`. Держите её локально. Учётные данные, исходные CSV, кэш и сырые логи исключены из Git и файлов выпуска.
+
+```bash
+.venv/bin/python -m src.multitimeframe.replay --dataset "$HOME/Downloads/marketscreener-2026-10-v1"
 .venv/bin/python -m src.multitimeframe.data --dataset "$HOME/Downloads/marketscreener-2026-10-v1"
 for minutes in 1 5 15; do
   .venv/bin/python -m src.multitimeframe.train --minutes "$minutes"
 done
 .venv/bin/python -m src.multitimeframe.evaluate
-.venv/bin/python -m src.multitimeframe.predict --demo
 ```
 
-Для включения прежней модели разворота в сравнение 1m поместите её комплект в `artifacts/model-v2/`. Готовые новые модели хранятся в `artifacts/timeframes/models/`.
+Историческое демо сохраняет прогнозы и отдельно фактические метки в `artifacts/timeframes/defense-replay.json`. Подготовка данных сверяет SHA‑256 файлов и разделяет выборки по времени. Тренировка использует прежний минутный `model-v2` как контроль при отборе модели разворота, если архив моделей распакован. Полные результаты сохраняются в `artifacts/timeframes/evaluation.json`.
 
-## Как воспроизвести v2
+## Статус живого API
 
-Нужны Python 3.12, комплект `marketscreener-2026-10-v1` с папками `raw/` и `manifests/` и CPU. На macOS, если LightGBM сообщает об отсутствии OpenMP, установите `libomp` через Homebrew. Исходную выгрузку можно оставить в Downloads.
+13 декабря 2026 запрос актуальных окон вернул **HTTP 401**. Окна `READY` не получены, поэтому проверка на реальном потоке остаётся открытой. Для интеграции моделей 5m и 15m нужно 320 и 960 последовательных минутных записей соответственно либо готовые старшие свечи. Организатор сообщил, что проверит интеграцию в платформу отдельно.
 
-```bash
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m src.data --dataset "$HOME/Downloads/marketscreener-2026-10-v1" \
-  --config configs/october-v2.json --out artifacts/cache-v2
-.venv/bin/python -m src.train --config configs/october-v2.json \
-  --cache artifacts/cache-v2 --bundle artifacts/model-v2
-.venv/bin/python -m src.evaluate --config configs/october-v2.json \
-  --cache artifacts/cache-v2 --bundle artifacts/model-v2 --out artifacts/evaluation-v2.json
-.venv/bin/python -m unittest discover -s tests -v
-```
-
-`src.data` сверяет 5 698 хешей CSV и строит метки и матрицы. `src.train` сохраняет нативные модели `event.txt`, `state.txt` и манифесты. `src.evaluate` проверяет конфигурацию по манифесту и рассчитывает итоговые метрики. `src.replay` проверяет логику адаптера на исторической последовательности. При наличии обоих комплектов `src.compare_development` сравнивает версии на одинаковых окнах валидации.
-
-## Локальный инференс и API
-
-```bash
-.venv/bin/python -m src.infer --config configs/october-v2.json --bundle artifacts/model-v2 \
-  --fixture fixtures/online-ready.json --now 2026-06-02T01:03:30Z --state-db :memory:
-```
-
-Для одного живого запроса укажите `--online --state-db artifacts/shadow-v2.sqlite3` вместо аргументов `--fixture`, `--now` и `--state-db :memory:`. Учётные данные `MS_DS_USER` и `MS_DS_PASSWORD` загружаются из локального `.env`. Адаптер возвращает payload в локальный JSON после проверки состояния и события. SQLite защищает от повторной обработки. Git исключает `.env`, исторические CSV, обученные файлы, кэш и сырые логи.
-
-- [Манифесты v2](manifests/v2/)
-- [Первый аудит данных](reports/data-audit.md)
-- [Результаты v1](reports/evaluation.md)
-
-Команды с прежней `configs/october.json` и `artifacts/model` воспроизводят v1. Загрузчик поддерживает обе схемы признаков.
+[Проверка API и адаптера](reports/online-inference.md) · [аудит исторической выгрузки](reports/data-audit.md) · [прежняя модель v2](reports/model-card-v2.md) · [манифесты для защиты](manifests/timeframes/).
