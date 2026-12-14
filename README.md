@@ -4,9 +4,10 @@
 
 ## Комплект для сдачи
 
-- [Скачать HTML-презентацию](https://github.com/alexmart1997/marketscreener-rd-turn/releases/download/defense-2026-12-13/MarketScreener-defense.html) и открыть её в браузере. Слайды и интерактивный пример работают офлайн. Стрелки листают слайды, `N` открывает заметки докладчика. Файл также лежит в [репозитории](presentation/MarketScreener-defense.html).
+- [Скачать HTML-презентацию](https://github.com/alexmart1997/marketscreener-rd-turn/releases/download/defense-2026-12-14/MarketScreener-defense.html) и открыть её в браузере. Слайды и интерактивный пример работают офлайн. Стрелки листают слайды, `N` открывает заметки докладчика. Файл также лежит в [репозитории](presentation/MarketScreener-defense.html).
 - [Выпуск с обученными моделями и контрольными суммами](https://github.com/alexmart1997/marketscreener-rd-turn/releases/tag/defense-2026-12-13).
-- [Отчёт](reports/multitimeframe.md) · [метрики JSON](reports/multitimeframe.json) · [график](reports/multitimeframe.png) · [сценарий защиты](reports/defense-guide.md).
+- [Отчёт](reports/multitimeframe.md) · [метрики JSON](reports/multitimeframe.json) · [график](reports/multitimeframe.png) · [текст выступления до 10 минут](reports/defense-talk.md) · [сценарий демо](reports/defense-guide.md).
+- [Эмуляция сделок и распределение сигналов](reports/trading.md).
 
 На ретротесте 24–27 октября 2026 все шесть моделей лучше своих базовых правил. На 15 минутах пригодные окна покрывают 25–27 октября. В таблице приведён macro F1 модели и правила на одних и тех же окнах.
 
