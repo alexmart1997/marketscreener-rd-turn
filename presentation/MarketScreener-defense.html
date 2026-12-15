@@ -105,14 +105,10 @@ th:first-child,td:first-child {text-align:left;padding-left:0}
 .metrics-table .primary {color:var(--green);font-weight:750}
 .process-table {font-size:18px}
 .process-table td:first-child {font-weight:650}
-.ablation {display:grid;grid-template-columns:1fr 1fr;gap:38px;align-items:start}
-.compare {padding-top:13px;border-top:1px solid var(--line)}
-.compare .pair-numbers {display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:32px 0 17px}
-.compare .pair-numbers > div {border-bottom:1px solid var(--line);padding:0 0 10px}
-.compare .pair-numbers b {display:block;font-size:45px;line-height:1;font-weight:710;letter-spacing:-.065em;color:var(--green);margin-bottom:8px;font-variant-numeric:tabular-nums}
-.compare .pair-numbers span {font-size:15px;color:var(--muted)}
-.compare .compare-context {color:var(--muted);font-size:18px;line-height:1.4;max-width:96%}
-.ablation-layout {display:grid;grid-template-rows:1fr auto;gap:16px}
+.feature-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 34px;margin:14px 0 0}
+.feature-grid > div {min-height:132px;border-top:2px solid var(--green-line);background:#e5efe8;padding:22px 24px}
+.feature-grid dt {font-size:27px;font-weight:680;line-height:1.12;letter-spacing:-.025em;margin-bottom:10px}
+.feature-grid dd {margin:0;color:var(--muted);font-size:20px;line-height:1.4;max-width:460px}
 .demo {display:grid;grid-template-rows:auto 1fr auto;gap:17px}
 .demo-toolbar {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .tabs {display:flex;gap:5px}
@@ -211,7 +207,11 @@ dialog button {font:inherit;background:transparent;border:1px solid #a9bcb3;padd
   .cover-art .contour {right:-270px}
   h2 {font-size:clamp(29px,7vw,51px)}
   .subtitle {font-size:16px}
-  .two,.split,.ablation,.agreement-layout,.evidence-pair,.handoff,.demo .snapshot {grid-template-columns:1fr;gap:22px}
+  .two,.split,.agreement-layout,.evidence-pair,.handoff,.demo .snapshot {grid-template-columns:1fr;gap:22px}
+  .feature-grid {grid-template-columns:1fr;gap:12px;margin-top:0}
+  .feature-grid > div {min-height:0;padding:14px 16px}
+  .feature-grid dt {font-size:21px;margin-bottom:6px}
+  .feature-grid dd {font-size:16px}
   .with-divider > :nth-child(2),.coverage {border-left:0;padding-left:0}
   .results-layout,.pipeline,.dataset,.status-body {gap:16px}
   .task .definition {min-height:auto;font-size:20px}
@@ -321,14 +321,18 @@ dialog button {font:inherit;background:transparent;border:1px solid #a9bcb3;padd
       <div class="table-wrap"><table class="process-table" aria-label="Входная история и горизонт"><thead><tr><th scope="col">Таймфрейм</th><th scope="col">Свечей во входе</th><th scope="col">Минутных строк</th><th scope="col">Горизонт цены</th></tr></thead><tbody><tr><td>1 мин</td><td>64</td><td>64</td><td>3 мин</td></tr><tr><td>5 мин</td><td>64</td><td>320</td><td>15 мин</td></tr><tr><td>15 мин</td><td>64</td><td>960</td><td>45 мин</td></tr></tbody></table></div></div></div>
       <footer class="footer"><p>Для старших таймфреймов минутную историю выравниваем по границам свечей.</p><span class="folio" aria-hidden="true">05</span></footer>
       <template class="speaker-note"><ul><li>Агрегация сохраняет первый open, максимум high, минимум low, последние close и RD, сумму объёма.</li><li>Текущий API-контракт содержит 64 минутные строки. Для 5m и 15m нужна история длиннее или готовые свечи нужного масштаба.</li></ul><h3>Источники</h3><ul><li>src/multitimeframe/bars.py, context.py, predict.py.</li><li>reports/defense-guide.md → «Формат передачи и границы проверки».</li></ul></template>
-    </section><section class="slide " aria-labelledby="title-6" data-title="Эффект подокон оказался небольшим">
-      <header><span class="kicker">Эксперименты</span><h2 id="title-6">Эффект подокон оказался небольшим</h2><p class="subtitle">Проверили дополнительные сводки по группам из 3, 5 и 15 уже закрытых свечей.</p></header>
-      <div class="slide-body"><div class="ablation-layout"><div class="ablation">
-      <article class="compare"><span class="rule-label">1 мин · разворот RD</span><h3 style="margin-top:8px">Одинаковые окна ретротеста</h3><div class="pair-numbers"><div><b>0,63916</b><span>прежняя модель v2</span></div><div><b>0,63958</b><span>новый вариант с подокнами</span></div></div><p class="compare-context">Менялись также параметры обучения и отбор примеров. По этому сравнению нельзя выделить эффект самих подокон.</p></article>
-      <article class="compare"><span class="rule-label">5 мин · направление цены</span><h3 style="margin-top:8px">Контрольное сравнение</h3><div class="pair-numbers"><div><b>0,46914</b><span>версия без подокон</span></div><div><b>0,46790</b><span>версия с подокнами</span></div></div><p class="compare-context">На одних данных и с одинаковыми настройками чуть лучше оказалась версия без подокон. Её и оставили.</p></article></div>
-      <p class="note-strip">Метрика macro F1. Слева тест 24–27 октября, справа валидация 23 октября.</p></div></div>
-      <footer class="footer"><p>Источники · отчёты v2 и многошкального эксперимента.</p><span class="folio" aria-hidden="true">06</span></footer>
-      <template class="speaker-note"><ul><li>Разница слева составляет около 0,00042 macro F1. Не представлять её как доказательство большого улучшения.</li><li>Справа различался набор признаков. Дополнительные признаки не дали уверенного преимущества, поэтому для 5m выбрана простая модель.</li></ul><h3>Источники</h3><ul><li>reports/evaluation-v2.json → events.lightgbm.macro_f1.</li><li>reports/multitimeframe.json → models.reversal.1 и models.price_direction.5.development_ablation.</li></ul></template>
+    </section><section class="slide" aria-labelledby="title-6" data-title="Какие признаки получает LightGBM">
+      <header><span class="kicker">Подготовка данных</span><h2 id="title-6">Какие признаки получает LightGBM</h2><p class="subtitle">Четыре примера признаков, которые мы рассчитали для обеих задач на всех трёх таймфреймах.</p></header>
+      <div class="slide-body">
+        <dl class="feature-grid">
+          <div><dt>Изменение RD за 3 свечи</dt><dd>Насколько вырос или упал индикатор по сравнению с точкой три свечи назад.</dd></div>
+          <div><dt>Волатильность цены за 21 свечу</dt><dd>Разброс изменений цены закрытия от свечи к свече.</dd></div>
+          <div><dt>Доля верхней тени</dt><dd>Какая часть диапазона последней свечи находится между верхним краем тела и максимумом.</dd></div>
+          <div><dt>Отклонение объёма</dt><dd>Насколько объём последней свечи выделяется на фоне объёмов за 21 свечу.</dd></div>
+        </dl>
+      </div>
+      <footer class="footer"><p>Все периоды указаны в закрытых свечах выбранного таймфрейма.</p><span class="folio" aria-hidden="true">06</span></footer>
+      <template class="speaker-note"><ul><li>Изменение RD за три свечи делим на средний абсолютный шаг RD за последние 21 изменение.</li><li>Волатильность — стандартное отклонение последних 21 изменения логарифма цены закрытия. Верхнюю тень делим на полный диапазон свечи.</li><li>Для объёма берём логарифм единицы плюс объём и вычитаем его среднее за 21 свечу, включая последнюю.</li></ul><h3>Источники</h3><ul><li>src/features/__init__.py → rd_change_3, close_volatility_21, bar_upper_wick_share, volume_log_surprise_21.</li><li>manifests/timeframes/{1,5,15}/{reversal,price_direction}.json → feature_names.</li></ul></template>
     </section><section class="slide dark" aria-labelledby="title-7" data-title="Один исторический прогноз">
       <header><span class="kicker">Офлайн-демо</span><h2 id="title-7">Один исторический прогноз</h2><p class="subtitle">25 октября 2026, 08:15 UTC. Первый пригодный общий срез, инструмент обезличен.</p></header>
       <div class="slide-body"><div class="demo" id="demo"><div class="demo-toolbar"><div class="tabs" role="tablist" aria-label="Выберите таймфрейм">
